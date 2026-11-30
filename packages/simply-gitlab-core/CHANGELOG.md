@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.13.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab-core%400.12.0...%40simplysf%2Fsimply-gitlab-core%400.13.0) (2026-11-30)
+
+### Features
+
+- **simply-gitlab-core:** opt in to shared projects when listing a group ([#64](https://github.com/SimplySF/simply-gitlab/issues/64)) ([c2dd42d](https://github.com/SimplySF/simply-gitlab/commit/c2dd42dd85c170ff629d142ae715fa9aa0028c94))
+
 # [0.12.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab-core%400.11.0...%40simplysf%2Fsimply-gitlab-core%400.12.0) (2026-11-30)
 
 ### Features
