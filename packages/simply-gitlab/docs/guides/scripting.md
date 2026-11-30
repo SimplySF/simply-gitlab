@@ -103,6 +103,26 @@ simply gitlab ci job list --project group/project --scope failed --limit 5 --jso
 failures and certificate problems do not retry, because another attempt cannot fix them. A script
 does not need its own retry loop around these commands.
 
+The exception is `commit create`. A commit has nothing GitLab could use to spot a duplicate, so if a
+proxy answers 502 after GitLab has already made the commit, sending it again would make a second
+one. That command is therefore retried only when the request provably never reached GitLab (a 429,
+or a refused connection). Any other failure is raised straight away, and the `--json` error carries
+`"maybeApplied": true`:
+
+```json
+{
+  "error": {
+    "name": "HttpError",
+    "message": "... The change may have been applied anyway; check before retrying.",
+    "exitCode": 1,
+    "status": 502,
+    "maybeApplied": true
+  }
+}
+```
+
+When you see it, check the branch with `commit list` before deciding whether to send the commit again.
+
 ## Never interactive
 
 No command prompts or blocks on stdin. Every write takes `--dry-run`, and the one that cannot be

@@ -50,6 +50,10 @@ tokens — a personal, project, or group access token authenticates through `PRI
 This CLI issues no OAuth flow, so it sends the header that works for every token a user can create
 by hand.
 
+The one exception is a pipeline's `CI_JOB_TOKEN`, which GitLab accepts only as `JOB-TOKEN`.
+`GitLabConfig.tokenKind: 'job'` switches the header, and it is set by `--gitlab-token-kind` or
+`SIMPLY_GITLAB_TOKEN_KIND`. See [0013](0013-library-consumer-api.md).
+
 ### Transport
 
 - 401 and 403 raise `AuthError` immediately, with no retry. A 403 on a call the caller **declared**
@@ -63,6 +67,9 @@ by hand.
   certificate failure names the CA bundle fix. Transient socket failures do retry.
 - The 30s timeout covers the whole exchange, response body included.
 - Any other non-2xx raises `HttpError` carrying the status and body.
+- A call marked `replayable: false` is the exception to the retries above. It is retried only on a
+  429 or `ECONNREFUSED`, and any other failure is raised with `maybeApplied: true`. See
+  [0009](0009-merge-request-comments.md#retries) and [0013](0013-library-consumer-api.md).
 
 Two GitLab-specific additions over the Atlassian transport this is derived from:
 

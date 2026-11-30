@@ -131,6 +131,32 @@ export interface FileOptions {
   readonly ref: string;
 }
 
+export interface CompareOptions {
+  /**
+   * Compare `from..to` directly instead of from their merge base (`from...to`), which is GitLab's
+   * default. The default is what "what would merging `to` bring in" needs.
+   */
+  readonly straight?: boolean;
+}
+
+export interface GetMergeRequestOptions {
+  /**
+   * Ask GitLab to work `detailed_merge_status` out again rather than return what it cached. Right
+   * after a push the cached value can be stale for several seconds.
+   */
+  readonly recheckMergeStatus?: boolean;
+}
+
+export interface ListGroupProjectsOptions {
+  /**
+   * GitLab's reduced project view. Defaults to `true`. The reduced view leaves out `archived`,
+   * `empty_repo`, and the fork fields, so a caller that needs those passes `false`.
+   */
+  readonly simple?: boolean;
+  /** Include archived projects as well. Defaults to `false`, which lists only active ones. */
+  readonly includeArchived?: boolean;
+}
+
 export interface WriteFileInput {
   readonly branch: string;
   readonly content: string;
@@ -249,10 +275,31 @@ export class GitLabClient {
     });
   }
 
+  /**
+   * A file's contents exactly as stored, as text. Cheaper than `getFile`, which wraps the same bytes
+   * in base64 inside JSON. A file that is not UTF-8 arrives mangled; read those with `getFile` and
+   * `decodeFileContent`.
+   */
+  public async getRawFile(project: ProjectRef, filePath: string, options: FileOptions): Promise<string> {
+    return this.transport.text({
+      method: 'GET',
+      path: `${API_BASE}/projects/${segment(project)}/repository/files/${segment(filePath)}/raw`,
+      query: { ref: options.ref },
+    });
+  }
+
   // --- Branches ---
 
   public async listBranches(project: ProjectRef, options: ListBranchesOptions = {}, limit = 20): Promise<ListResult> {
     return this.collect(`/projects/${segment(project)}/repository/branches`, query({ search: options.search }), limit);
+  }
+
+  /**
+   * One branch by exact name. A missing branch is an `HttpError` with status 404, as is a project
+   * the token cannot see: the two look the same from here, so this does not turn either into "no".
+   */
+  public async getBranch(project: ProjectRef, branch: string): Promise<unknown> {
+    return this.request(`/projects/${segment(project)}/repository/branches/${segment(branch)}`, { method: 'GET' });
   }
 
   public async createBranch(project: ProjectRef, branch: string, ref: string): Promise<unknown> {
@@ -288,8 +335,28 @@ export class GitLabClient {
     return this.request(`/projects/${segment(project)}/repository/commits/${segment(sha)}/diff`, { method: 'GET' });
   }
 
+  /**
+   * The commits and diffs between two refs. GitLab caps how many it returns and says so in the
+   * payload (`compare_timeout`, a truncated `diffs` list) rather than failing.
+   */
+  public async compare(project: ProjectRef, from: string, to: string, options: CompareOptions = {}): Promise<unknown> {
+    return this.request(`/projects/${segment(project)}/repository/compare`, {
+      method: 'GET',
+      query: query({ from, to, straight: options.straight }),
+    });
+  }
+
+  /**
+   * Not replayable: a commit has no natural key, so a retry after a 502 that GitLab had already
+   * acted on would make a second commit. Such a failure is raised with `maybeApplied` instead.
+   */
   public async createCommit(project: ProjectRef, body: Record<string, unknown>): Promise<unknown> {
-    return this.request(`/projects/${segment(project)}/repository/commits`, { method: 'POST', body, mutating: true });
+    return this.request(`/projects/${segment(project)}/repository/commits`, {
+      method: 'POST',
+      body,
+      mutating: true,
+      replayable: false,
+    });
   }
 
   // --- Merge requests ---
@@ -316,8 +383,15 @@ export class GitLabClient {
     );
   }
 
-  public async getMergeRequest(project: ProjectRef, iid: number): Promise<unknown> {
-    return this.request(`/projects/${segment(project)}/merge_requests/${iid}`, { method: 'GET' });
+  public async getMergeRequest(
+    project: ProjectRef,
+    iid: number,
+    options: GetMergeRequestOptions = {},
+  ): Promise<unknown> {
+    return this.request(`/projects/${segment(project)}/merge_requests/${iid}`, {
+      method: 'GET',
+      query: options.recheckMergeStatus === true ? { with_merge_status_recheck: true } : undefined,
+    });
   }
 
   public async createMergeRequest(project: ProjectRef, body: Record<string, unknown>): Promise<unknown> {
@@ -407,6 +481,19 @@ export class GitLabClient {
     return this.collect(`/projects/${segment(project)}/releases`, {}, limit);
   }
 
+  /** One release by its tag. A missing release is an `HttpError` with status 404; see `getBranch`. */
+  public async getRelease(project: ProjectRef, tagName: string): Promise<unknown> {
+    return this.request(`/projects/${segment(project)}/releases/${segment(tagName)}`, { method: 'GET' });
+  }
+
+  /**
+   * Creates a release. The body is built by `buildReleaseCreateBody`. Replayable, because a second
+   * create for the same tag is refused with a 409 rather than duplicated.
+   */
+  public async createRelease(project: ProjectRef, body: Record<string, unknown>): Promise<unknown> {
+    return this.request(`/projects/${segment(project)}/releases`, { method: 'POST', body, mutating: true });
+  }
+
   // --- Configuration: project and group settings ---
 
   /**
@@ -427,10 +514,20 @@ export class GitLabClient {
   }
 
   /** Every project in a group, subgroups included — how a baseline names fifty projects at once. */
-  public async listGroupProjects(group: ProjectRef, limit = 500): Promise<ListResult> {
+  public async listGroupProjects(
+    group: ProjectRef,
+    limit = 500,
+    options: ListGroupProjectsOptions = {},
+  ): Promise<ListResult> {
     return this.collect(
       `/groups/${segment(group)}/projects`,
-      { include_subgroups: true, archived: false, with_shared: false, simple: true },
+      query({
+        include_subgroups: true,
+        // GitLab reads `archived=false` as "active only" and no parameter as "both".
+        archived: options.includeArchived === true ? undefined : false,
+        with_shared: false,
+        simple: options.simple ?? true,
+      }),
       limit,
     );
   }
@@ -581,7 +678,13 @@ export class GitLabClient {
 
   private request<T>(
     path: string,
-    call: { method: string; query?: Record<string, QueryValue>; body?: unknown; mutating?: boolean },
+    call: {
+      method: string;
+      query?: Record<string, QueryValue>;
+      body?: unknown;
+      mutating?: boolean;
+      replayable?: boolean;
+    },
   ): Promise<T> {
     return this.transport.json<T>({ ...call, path: `${API_BASE}${path}` } satisfies JsonCall);
   }

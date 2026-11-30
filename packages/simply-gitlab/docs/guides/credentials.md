@@ -46,6 +46,22 @@ like it should.
 OAuth 2 tokens are not supported: GitLab accepts those only as `Authorization: Bearer`, and this
 CLI runs no OAuth flow.
 
+## CI job tokens
+
+Inside a pipeline, `CI_JOB_TOKEN` can stand in for an access token. GitLab accepts it only under its
+own `JOB-TOKEN` header, so say which kind of token it is:
+
+```sh
+SIMPLY_GITLAB_TOKEN=$CI_JOB_TOKEN SIMPLY_GITLAB_TOKEN_KIND=job simply gitlab release view --tag "$CI_COMMIT_TAG"
+```
+
+`--gitlab-token-kind job` does the same from the command line. The kind is `personal` unless you set
+it, and any value other than `personal` or `job` is an error rather than a silent fallback. This
+variable is new, so it has no unprefixed name.
+
+A job token can reach only some endpoints, and which ones depends on the GitLab version and on the
+project's job token settings. A refused call is the usual authentication error, exit code `3`.
+
 ## Precedence
 
 Explicit flags beat the environment, which beats the file's contents. That ordering is what makes

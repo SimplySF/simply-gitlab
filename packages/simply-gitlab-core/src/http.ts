@@ -33,7 +33,17 @@ export interface JsonCall {
    * here is worse than not guessing — see the 403 handling below.
    */
   readonly mutating?: boolean;
+  /**
+   * Whether the call may be sent again after a failure that might have reached GitLab. Defaults
+   * to `true`. A write with no natural key (a commit, a comment) sets `false`: it is then retried
+   * only on a 429 or `ECONNREFUSED`, which prove GitLab did not process it, and any other failure
+   * is raised with `maybeApplied` set. See docs/design/0009 and 0013.
+   */
+  readonly replayable?: boolean;
 }
+
+/** Appended to an error after which a non-replayable write may have landed. */
+export const MAYBE_APPLIED_HINT = ' The change may have been applied anyway; check before retrying.';
 
 /** Where and how a transport talks: fixed per client instance. */
 export interface TransportTarget {
@@ -246,6 +256,18 @@ export class HttpTransport {
         }
       }
 
+      if (response.status >= 500 && call.replayable === false) {
+        // GitLab, or a proxy in front of it, answered after the request went out, so the write
+        // may have been applied. Another attempt could apply it twice.
+        const body = await bodyAsJsonOrText(response);
+        throw new HttpError(
+          `${call.method} ${call.path} failed (${response.status}).${formatSnippet(body)}${MAYBE_APPLIED_HINT}`,
+          response.status,
+          body,
+          true,
+        );
+      }
+
       if (response.status === 429 || response.status >= 500) {
         const retryAfter = readRetryAfter(response.headers.get('retry-after'));
         const status = response.status;
@@ -272,9 +294,13 @@ export class HttpTransport {
   private triage(error: unknown, call: JsonCall, url: URL, attempt: number): CliError | typeof TRANSIENT {
     if (error instanceof CliError) return error;
 
+    const unsafe = call.replayable === false;
+
     if (isAbort(error)) {
       return new NetworkError(
-        `${call.method} ${call.path} did not complete within ${this.timeoutMs} ms (${url.host}).`,
+        `${call.method} ${call.path} did not complete within ${this.timeoutMs} ms (${url.host}).` +
+          (unsafe ? MAYBE_APPLIED_HINT : ''),
+        unsafe,
       );
     }
 
@@ -286,12 +312,19 @@ export class HttpTransport {
       return new NetworkError(`Cannot reach ${url.host}: ${code}.${hint}`);
     }
 
+    const description = code ?? (error instanceof Error ? error.message : String(error));
+
+    // Refused means the connection was never opened, so the request was never sent. Anything else
+    // (a reset, a drop mid-flight) may have happened after GitLab read it.
+    if (unsafe && code !== 'ECONNREFUSED') {
+      return new NetworkError(`${call.method} ${call.path} failed: ${description}.${MAYBE_APPLIED_HINT}`, true);
+    }
+
     if (attempt < this.maxAttempts) {
       // Transient transport failure (connection reset, refused, mid-flight drop): try again.
       return TRANSIENT;
     }
 
-    const description = code ?? (error instanceof Error ? error.message : String(error));
     return new NetworkError(`${call.method} ${call.path} failed after ${attempt} attempts: ${description}.`);
   }
 

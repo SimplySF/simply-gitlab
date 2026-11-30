@@ -16,7 +16,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GitLabClient } from '../src/gitlab-client.js';
-import { ConfigError } from '../src/errors.js';
+import { ConfigError, HttpError } from '../src/errors.js';
 import { respondJson, startTestServer, type TestServer } from '../src/testing.js';
 
 let server: TestServer;
@@ -242,5 +242,122 @@ describe('GitLabClient configuration endpoints', () => {
 
     expect(result.items).toHaveLength(1);
     expect(server.requests[0]?.url).toContain('include_subgroups=true');
+  });
+});
+
+describe('GitLabClient job tokens', () => {
+  it('sends a job token as JOB-TOKEN and nothing as PRIVATE-TOKEN', async () => {
+    let headers: Record<string, unknown> = {};
+    server.route('/api/v4/projects/1', (req, res) => {
+      headers = req.headers;
+      respondJson(res, 200, {});
+    });
+
+    await new GitLabClient({ url: server.baseUrl, token: 'ci-job-token', tokenKind: 'job' }).getProject(1);
+
+    expect(headers['job-token']).toBe('ci-job-token');
+    expect(headers['private-token']).toBeUndefined();
+  });
+});
+
+describe('GitLabClient reads for library callers', () => {
+  it('gets one branch by exact name, encoding a slash in it', async () => {
+    server.route('/api/v4/projects/group%2Fproject/repository/branches/release%2F1.2', (_req, res) => {
+      respondJson(res, 200, { name: 'release/1.2' });
+    });
+
+    await expect(client().getBranch('group/project', 'release/1.2')).resolves.toEqual({ name: 'release/1.2' });
+  });
+
+  it('reports a missing branch as a 404 HttpError rather than as "no"', async () => {
+    const error = await client()
+      .getBranch(1, 'gone')
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).status).toBe(404);
+  });
+
+  it('compares two refs, sending straight only when asked', async () => {
+    server.route('/api/v4/projects/1/repository/compare', (_req, res) => {
+      respondJson(res, 200, { commits: [], diffs: [] });
+    });
+
+    await client().compare(1, 'v1.0.0', 'main');
+    await client().compare(1, 'v1.0.0', 'main', { straight: true });
+
+    expect(server.requests[0]?.url).toBe('/api/v4/projects/1/repository/compare?from=v1.0.0&to=main');
+    expect(server.requests[1]?.url).toBe('/api/v4/projects/1/repository/compare?from=v1.0.0&to=main&straight=true');
+  });
+
+  it('reads a file raw, as text and without JSON parsing', async () => {
+    server.route('/api/v4/projects/1/repository/files/config%2Fsfdx-project.json/raw', (_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end('{ "not": "parsed" ');
+    });
+
+    await expect(client().getRawFile(1, 'config/sfdx-project.json', { ref: 'main' })).resolves.toBe(
+      '{ "not": "parsed" ',
+    );
+    expect(server.requests[0]?.url).toContain('?ref=main');
+  });
+
+  it('gets and creates a release, encoding the tag', async () => {
+    server.route('/api/v4/projects/1/releases/v1.0.0%2Bbuild', (_req, res) => {
+      respondJson(res, 200, { tag_name: 'v1.0.0+build' });
+    });
+    server.route('/api/v4/projects/1/releases', (_req, res, body) => {
+      respondJson(res, 201, JSON.parse(body) as unknown);
+    });
+
+    await expect(client().getRelease(1, 'v1.0.0+build')).resolves.toEqual({ tag_name: 'v1.0.0+build' });
+    await expect(client().createRelease(1, { tag_name: 'v2', name: 'Two' })).resolves.toEqual({
+      tag_name: 'v2',
+      name: 'Two',
+    });
+    expect(server.requests[1]?.method).toBe('POST');
+  });
+
+  it('asks for a merge status recheck only when told to', async () => {
+    server.route('/api/v4/projects/1/merge_requests/5', (_req, res) => {
+      respondJson(res, 200, { iid: 5 });
+    });
+
+    await client().getMergeRequest(1, 5);
+    await client().getMergeRequest(1, 5, { recheckMergeStatus: true });
+
+    expect(server.requests[0]?.url).toBe('/api/v4/projects/1/merge_requests/5');
+    expect(server.requests[1]?.url).toBe('/api/v4/projects/1/merge_requests/5?with_merge_status_recheck=true');
+  });
+
+  it('keeps the group listing defaults, and drops them only when asked', async () => {
+    server.route('/api/v4/groups/platform/projects', (_req, res) => {
+      respondJson(res, 200, []);
+    });
+
+    await client().listGroupProjects('platform');
+    await client().listGroupProjects('platform', 500, { simple: false, includeArchived: true });
+
+    const [defaults, full] = server.requests.map((request) => new URL(request.url, 'http://x').searchParams);
+    expect(defaults?.get('simple')).toBe('true');
+    expect(defaults?.get('archived')).toBe('false');
+    expect(full?.get('simple')).toBe('false');
+    expect(full?.has('archived')).toBe(false);
+    expect(full?.get('include_subgroups')).toBe('true');
+  });
+});
+
+describe('GitLabClient.createCommit', () => {
+  it('does not send a commit twice after a 5xx, and marks the error maybeApplied', async () => {
+    server.route('/api/v4/projects/1/repository/commits', (_req, res) => {
+      respondJson(res, 502, {});
+    });
+
+    const error = await client()
+      .createCommit(1, { branch: 'main', commit_message: 'm', actions: [] })
+      .catch((caught: unknown) => caught);
+
+    expect((error as HttpError).maybeApplied).toBe(true);
+    expect(server.requests).toHaveLength(1);
   });
 });

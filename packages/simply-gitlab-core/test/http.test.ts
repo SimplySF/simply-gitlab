@@ -15,7 +15,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AuthError, HttpError } from '../src/errors.js';
+import { AuthError, HttpError, NetworkError } from '../src/errors.js';
 import { HttpTransport, type TransportTarget } from '../src/http.js';
 import { respondJson, startTestServer, type TestServer } from '../src/testing.js';
 
@@ -154,5 +154,104 @@ describe('HttpTransport', () => {
     });
 
     await expect(transport().json({ method: 'GET', path: '/messy' })).rejects.toThrow(/first second/);
+  });
+});
+
+describe('HttpTransport with replayable: false', () => {
+  const write = { method: 'POST', path: '/write', body: { a: 1 }, mutating: true, replayable: false } as const;
+
+  it('raises a 5xx at once, marked maybeApplied, instead of sending the write again', async () => {
+    server.route('/write', (_req, res) => {
+      respondJson(res, 502, { message: 'bad gateway' });
+    });
+
+    const error = await transport()
+      .json(write)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).status).toBe(502);
+    expect((error as HttpError).maybeApplied).toBe(true);
+    expect((error as HttpError).message).toMatch(/may have been applied anyway; check before retrying\.$/);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  it('still retries a 429, which GitLab sends before processing anything', async () => {
+    let calls = 0;
+    server.route('/write', (_req, res) => {
+      calls += 1;
+      if (calls === 1) respondJson(res, 429, { message: 'slow down' }, { 'retry-after': '0' });
+      else respondJson(res, 201, { id: 7 });
+    });
+
+    await expect(transport().json(write)).resolves.toStrictEqual({ id: 7 });
+    expect(server.requests).toHaveLength(2);
+  });
+
+  it('raises a dropped connection at once, marked maybeApplied', async () => {
+    server.route('/write', (req) => {
+      req.socket.destroy();
+    });
+
+    const error = await transport()
+      .json(write)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(NetworkError);
+    expect((error as NetworkError).maybeApplied).toBe(true);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  it('marks a timeout maybeApplied', async () => {
+    // Never answers. Answering late would write to a socket the client has already dropped.
+    server.route('/write', () => undefined);
+
+    const error = await transport({ timeoutMs: 50 })
+      .json(write)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(NetworkError);
+    expect((error as NetworkError).maybeApplied).toBe(true);
+    expect((error as NetworkError).message).toMatch(/did not complete within 50 ms/);
+  });
+
+  it('retries a refused connection, which proves the request was never sent', async () => {
+    const closed = await startTestServer();
+    const baseUrl = closed.baseUrl;
+    await closed.close();
+
+    const error = await transport({ baseUrl, maxAttempts: 2 })
+      .json(write)
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(NetworkError);
+    expect((error as NetworkError).message).toMatch(/failed after 2 attempts: ECONNREFUSED/);
+    expect((error as NetworkError).maybeApplied).toBe(false);
+  });
+
+  it('never marks a 4xx, which GitLab answers without making the change', async () => {
+    server.route('/write', (_req, res) => {
+      respondJson(res, 400, { message: 'no' });
+    });
+
+    const error = await transport()
+      .json(write)
+      .catch((caught: unknown) => caught);
+
+    expect((error as HttpError).status).toBe(400);
+    expect((error as HttpError).maybeApplied).toBe(false);
+  });
+
+  it('never marks a replayable call, which is retried instead', async () => {
+    server.route('/write', (_req, res) => {
+      respondJson(res, 502, {});
+    });
+
+    const error = await transport({ maxAttempts: 2 })
+      .json({ ...write, replayable: true })
+      .catch((caught: unknown) => caught);
+
+    expect((error as HttpError).maybeApplied).toBe(false);
+    expect(server.requests).toHaveLength(2);
   });
 });

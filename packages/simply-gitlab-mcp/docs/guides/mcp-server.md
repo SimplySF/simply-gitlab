@@ -306,9 +306,9 @@ A few things make the agent's job easier:
 
 ## Let the agent write
 
-Started without options, the server registers only the 19 read tools. Start it with
-`--allow-writes` to also register the eight that create a project, create a branch, write a file,
-push a commit, or open, update, and merge a merge request. Even then, `SIMPLY_GITLAB_READ_ONLY` in the environment refuses every
+Started without options, the server registers only the 22 read tools. Start it with
+`--allow-writes` to also register the nine that create a project, create a branch, write a file,
+push a commit, create a release, or open, update, and merge a merge request. Even then, `SIMPLY_GITLAB_READ_ONLY` in the environment refuses every
 write, exactly as it does for the CLI.
 
 That mirrors the two-credential-file arrangement in [Write safety](/guides/write-safety/): give the
@@ -380,14 +380,17 @@ With writes allowed:
 | `gitlab_project_view`        | `gitlab_file_update`           |
 | `gitlab_file_view`           | `gitlab_branch_create`         |
 | `gitlab_branch_list`         | `gitlab_commit_create`         |
-| `gitlab_commit_list`         | `gitlab_mr_create`             |
-| `gitlab_commit_view`         | `gitlab_mr_update`             |
-| `gitlab_commit_diff`         | `gitlab_project_create`        |
-| `gitlab_mr_list`             | `gitlab_mr_merge`              |
+| `gitlab_branch_view`         | `gitlab_mr_create`             |
+| `gitlab_commit_list`         | `gitlab_mr_update`             |
+| `gitlab_commit_view`         | `gitlab_project_create`        |
+| `gitlab_commit_diff`         | `gitlab_release_create`        |
+| `gitlab_commit_compare`      | `gitlab_mr_merge`              |
+| `gitlab_mr_list`             |                                |
 | `gitlab_mr_view`             |                                |
 | `gitlab_mr_comment_list`     |                                |
 | `gitlab_tag_list`            |                                |
 | `gitlab_release_list`        |                                |
+| `gitlab_release_view`        |                                |
 | `gitlab_ci_job_list`         |                                |
 | `gitlab_ci_job_log`          |                                |
 | `gitlab_ci_variable_list`    |                                |
@@ -419,6 +422,12 @@ result whose text is a JSON object with a stable `code`:
 | `config` | Missing or contradictory settings, a refused write, bad input.                       |
 | `auth`   | The instance rejected the credentials; carries the HTTP `status`.                    |
 | `error`  | Any other failure, including an API error with its HTTP `status` and sanitised body. |
+
+An `error` from `gitlab_commit_create` can also carry `"maybeApplied": true`. The commit failed in a
+way that means GitLab may have made it anyway: a 5xx, a dropped connection, or a timeout. Unlike
+other calls, it was not retried, because a retry could make a second commit. The tool description
+does not need to spell this out to the agent: the field and the message both say to check the branch
+before trying again.
 
 These map one-to-one onto the CLI's exit codes 2, 3, and 1, described in
 [Scripts and agents](/guides/scripting/), and carry the same `name` and `message`, scrubbed of

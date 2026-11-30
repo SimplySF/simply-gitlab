@@ -72,4 +72,24 @@ describe('resolveGitLabConfig', () => {
   it('leaves a truthy SIMPLY_GITLAB_SSL_VERIFY alone', () => {
     expect(() => resolveGitLabConfig({}, env({ SIMPLY_GITLAB_SSL_VERIFY: 'true' }))).not.toThrow();
   });
+
+  it('leaves the token kind unset unless one is configured', () => {
+    expect(resolveGitLabConfig({}, env())).not.toHaveProperty('tokenKind');
+  });
+
+  it('reads a job token kind from the environment, ignoring case and spaces', () => {
+    expect(resolveGitLabConfig({}, env({ SIMPLY_GITLAB_TOKEN_KIND: ' Job ' })).tokenKind).toBe('job');
+  });
+
+  it('lets a flag override the token kind in the environment', () => {
+    expect(resolveGitLabConfig({ tokenKind: 'personal' }, env({ SIMPLY_GITLAB_TOKEN_KIND: 'job' })).tokenKind).toBe(
+      'personal',
+    );
+  });
+
+  it('refuses a token kind it does not know rather than falling back to personal', () => {
+    expect(() => resolveGitLabConfig({}, env({ SIMPLY_GITLAB_TOKEN_KIND: 'jobb' }))).toThrow(
+      /Token kind must be "personal" or "job", got "jobb"/,
+    );
+  });
 });

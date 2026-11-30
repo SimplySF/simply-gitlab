@@ -24,6 +24,7 @@ import {
   CliError,
   ConfigError,
   HttpError,
+  NetworkError,
   redactSecrets,
   sanitiseDeep,
   secretValues,
@@ -56,6 +57,8 @@ export interface ToolError {
   readonly status?: number;
   /** The response body, sanitised the same way the message is, when the instance sent one. */
   readonly body?: unknown;
+  /** Present, and true, only when a write failed in a way that means it may have landed anyway. */
+  readonly maybeApplied?: true;
 }
 
 const INSTRUCTIONS =
@@ -160,7 +163,11 @@ export function mapError(error: unknown, context: Pick<ToolContext, 'env'>): Too
       exitCode: error.exitCode,
       status: error.status,
       body: sanitiseDeep(error.body, secrets),
+      ...(error.maybeApplied ? { maybeApplied: true as const } : {}),
     };
+  }
+  if (error instanceof NetworkError && error.maybeApplied) {
+    return { code: 'error', name: error.name, message, exitCode: error.exitCode, maybeApplied: true };
   }
   if (error instanceof CliError) return { code: 'error', name: error.name, message, exitCode: error.exitCode };
   return { code: 'error', name: 'Error', message, exitCode: 1 };

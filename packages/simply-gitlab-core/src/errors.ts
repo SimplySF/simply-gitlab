@@ -53,9 +53,16 @@ export class AuthError extends CliError {
 
 /** The instance never answered: timeout, DNS miss, refused connection, or an untrusted certificate. */
 export class NetworkError extends CliError {
-  public constructor(message: string) {
+  /**
+   * True when a non-replayable write failed after it may already have reached GitLab, so the
+   * change may have been applied. Never set on a read or on a call that was allowed to retry.
+   */
+  public readonly maybeApplied: boolean;
+
+  public constructor(message: string, maybeApplied = false) {
     super(message, 1);
     this.name = 'NetworkError';
+    this.maybeApplied = maybeApplied;
   }
 }
 
@@ -63,11 +70,14 @@ export class NetworkError extends CliError {
 export class HttpError extends CliError {
   public readonly status: number;
   public readonly body: unknown;
+  /** As on `NetworkError`: a non-replayable write got a 5xx, so it may have been applied anyway. */
+  public readonly maybeApplied: boolean;
 
-  public constructor(message: string, status: number, body?: unknown) {
+  public constructor(message: string, status: number, body?: unknown, maybeApplied = false) {
     super(message, 1);
     this.name = 'HttpError';
     this.status = status;
     this.body = body;
+    this.maybeApplied = maybeApplied;
   }
 }

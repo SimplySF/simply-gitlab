@@ -16,6 +16,7 @@
 
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
+import { TOKEN_KIND_ENV } from './config.js';
 import { CONNECTION_ENV, LEGACY_ENV } from './env-vars.js';
 import { ConfigError } from './errors.js';
 
@@ -35,6 +36,9 @@ for (const current of CONNECTION_ENV) {
   const names = [current, LEGACY_ENV[current]];
   for (const name of names) APPLICABLE_KEYS.set(name, names);
 }
+// Newer than the prefix, so it has only the one spelling. Safe to allow: a file can at most make
+// a token be sent under the other header, which GitLab answers with a 401.
+APPLICABLE_KEYS.set(TOKEN_KIND_ENV, [TOKEN_KIND_ENV]);
 
 /** Matches `KEY=value`, tolerating a leading `export` and surrounding whitespace. */
 const ASSIGNMENT = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;

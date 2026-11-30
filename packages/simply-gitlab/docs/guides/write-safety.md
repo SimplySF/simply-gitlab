@@ -3,13 +3,13 @@ title: Write safety
 description: The layers between a Simply GitLab command and a change to your repository, which of them is a real boundary, and why CI variable values are hidden by default.
 ---
 
-Eight commands change data — `project create`, `branch create`, `file create`, `file update`,
-`commit create`, `mr create`, `mr update`, and `mr merge`. Nothing in this CLI deletes anything.
-Those eight sit behind several layers, and only the last is a real boundary.
+Nine commands change data — `project create`, `branch create`, `file create`, `file update`,
+`commit create`, `mr create`, `mr update`, `mr merge`, and `release create`. Nothing in this CLI
+deletes anything. Those nine sit behind several layers, and only the last is a real boundary.
 
 ## `--confirm` only where it cannot be undone
 
-Seven of those writes either create something or edit a merge request, and both are recoverable: a
+Eight of those writes either create something or edit a merge request, and both are recoverable: a
 branch can be deleted, a file can be committed over, a closed merge request can be reopened.
 Requiring a confirmation for actions like those would train you to pass it always, at which point
 it protects nothing while still implying that it does.
@@ -21,7 +21,7 @@ which merges without the merge train testing the change, requires it.
 
 ## `--dry-run`
 
-Accepted by all eight. It prints the exact request body that would be sent and sends nothing, which
+Accepted by all nine. It prints the exact request body that would be sent and sends nothing, which
 is the cheapest way to see what is about to happen. The one nuance is `project create`: a namespace
 or template given as a path is still looked up, so the printed ids are the ones that would be sent.
 
