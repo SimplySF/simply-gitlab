@@ -46,6 +46,7 @@ refactors that keep the public surface identical (though a short doc is welcome 
 | 0011 | [Merging a merge request](0011-merge-request-merge.md)                                     | Implemented          |
 | 0012 | [Prefixing environment variables with `SIMPLY_`](0012-simply-env-prefix.md)                | Implemented (PR #52) |
 | 0013 | [Job tokens, non-replayable writes, and pipeline reads](0013-library-consumer-api.md)      | Implemented          |
+| 0014 | [The authenticated user, and group membership](0014-user-and-group-membership.md)          | Implemented          |
 
 ## Template
 

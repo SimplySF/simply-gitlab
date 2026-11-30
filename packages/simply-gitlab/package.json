@@ -72,7 +72,7 @@
         "description": "List repository tags."
       },
       "gitlab:release": {
-        "description": "List releases."
+        "description": "List, view, and create releases."
       },
       "gitlab:ci": {
         "description": "Inspect CI/CD jobs, variables, and environments."
@@ -88,6 +88,15 @@
       },
       "gitlab:config": {
         "description": "Hold many projects to one baseline configuration."
+      },
+      "gitlab:group": {
+        "description": "Inspect groups."
+      },
+      "gitlab:group:member": {
+        "description": "Check group membership."
+      },
+      "gitlab:user": {
+        "description": "Inspect GitLab users."
       }
     }
   },

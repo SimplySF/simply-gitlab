@@ -43,6 +43,9 @@ Use the smallest relevant topic document rather than loading the whole directory
 - [Job tokens and non-replayable writes](docs/design/0013-library-consumer-api.md): `JOB-TOKEN`
   auth, the transport's `replayable: false` and `maybeApplied`, why `commit create` is not retried,
   and `branch view`, `commit compare`, `release view/create`, and `mr view --recheck`.
+- [Users and group membership](docs/design/0014-user-and-group-membership.md): `user view`,
+  `group member check`, what counts as a member (active, inherited unless `--direct`), and why
+  "not a member" exits 0.
 
 The package [README](packages/simply-gitlab/README.md) is the generated user-facing command
 reference. Update command metadata first, then regenerate it as described in `CONTRIBUTING.md`.

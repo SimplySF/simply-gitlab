@@ -117,11 +117,21 @@ reverse.
 
 ## Checking what you're connected as
 
-There is no `whoami` command. The cheapest check is a list you expect to be non-empty:
+`user view` shows the user the token belongs to:
 
 ```sh
-simply gitlab project list --membership --limit 5
+simply gitlab user view
 ```
+
+To check that you, or someone else, can act in a group, `group member check` reports membership and
+the access level. Membership inherited from a parent group counts unless you pass `--direct`:
+
+```sh
+simply gitlab group member check --group platform/salesforce
+simply gitlab group member check --group platform/salesforce --user grace --json | jq .member
+```
+
+Not being a member is an answer, not a failure: the command exits `0` with `Member: no`.
 
 A wrong or expired token comes back as an authentication error with exit code `3`. A `403` on a
 command that changes data says the token may be `read_api`-scoped, or that your role on the project

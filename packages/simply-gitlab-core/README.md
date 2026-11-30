@@ -60,7 +60,8 @@ check on `status === 404`, never on the message text.
 `buildCommitBody`, `parseCommitActions`, `buildFileWrite`, `decodeFileContent`, `buildReleaseCreateBody`, `maskVariables`,
 `tailLog`, `searchColumns`, and for creating a project — blank or from a template —
 `buildProjectCreateBody`, `prepareProjectCreate`, `resolveNamespaceId`, `resolveGroupId`,
-`resolveProjectId`.
+`resolveProjectId`. For users and groups, `checkGroupMembership` (whether a user belongs to a group,
+decided the same way for every caller), `resolveUserId`, and `accessLevelName`.
 
 **Rendering** — `formatTable`, `formatKeyValue`, and the column sets each list command uses.
 

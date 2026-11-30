@@ -267,3 +267,26 @@ describe('the tools added with 0013', () => {
     expect(headers['job-token']).toBe('glpat-testing');
   });
 });
+
+describe('the tools added with 0014', () => {
+  it('returns the authenticated user', async () => {
+    server.route('/api/v4/user', (_req, res) => respondJson(res, 200, { id: 7, username: 'ada' }));
+
+    const result = await invokeTool(spec('gitlab_user_view'), context(), {});
+
+    expect(payload(result)).toMatchObject({ username: 'ada' });
+  });
+
+  it('reports a non-member as a normal result, not an error', async () => {
+    server.route('/api/v4/groups/platform%2Fsalesforce', (_req, res) =>
+      respondJson(res, 200, { id: 42, full_path: 'platform/salesforce' }),
+    );
+    server.route('/api/v4/user', (_req, res) => respondJson(res, 200, { id: 7, username: 'ada' }));
+    server.route('/api/v4/groups/platform%2Fsalesforce/members/all/7', (_req, res) => respondJson(res, 404, {}));
+
+    const result = await invokeTool(spec('gitlab_group_member_check'), context(), { group: 'platform/salesforce' });
+
+    expect(result.isError).toBeUndefined();
+    expect(payload(result)).toMatchObject({ member: false, group: 'platform/salesforce' });
+  });
+});
