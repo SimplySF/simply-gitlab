@@ -149,6 +149,7 @@ exitCode, status?, body?}}` — and nothing to stdout. Exit codes are identical 
 - [`simply gitlab file create`](#simply-gitlab-file-create)
 - [`simply gitlab file update`](#simply-gitlab-file-update)
 - [`simply gitlab file view`](#simply-gitlab-file-view)
+- [`simply gitlab group member check`](#simply-gitlab-group-member-check)
 - [`simply gitlab mr comment list`](#simply-gitlab-mr-comment-list)
 - [`simply gitlab mr create`](#simply-gitlab-mr-create)
 - [`simply gitlab mr list`](#simply-gitlab-mr-list)
@@ -163,6 +164,7 @@ exitCode, status?, body?}}` — and nothing to stdout. Exit codes are identical 
 - [`simply gitlab release view`](#simply-gitlab-release-view)
 - [`simply gitlab search`](#simply-gitlab-search)
 - [`simply gitlab tag list`](#simply-gitlab-tag-list)
+- [`simply gitlab user view`](#simply-gitlab-user-view)
 
 ## `simply gitlab branch create`
 
@@ -218,7 +220,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/branch/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/branch/create.js)_
+_See code: [lib/commands/gitlab/branch/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/branch/create.js)_
 
 ## `simply gitlab branch list`
 
@@ -274,7 +276,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/branch/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/branch/list.js)_
+_See code: [lib/commands/gitlab/branch/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/branch/list.js)_
 
 ## `simply gitlab branch view`
 
@@ -329,7 +331,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/branch/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/branch/view.js)_
+_See code: [lib/commands/gitlab/branch/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/branch/view.js)_
 
 ## `simply gitlab ci environment list`
 
@@ -388,7 +390,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/ci/environment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/environment/list.js)_
+_See code: [lib/commands/gitlab/ci/environment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/ci/environment/list.js)_
 
 ## `simply gitlab ci job list`
 
@@ -446,7 +448,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/ci/job/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/job/list.js)_
+_See code: [lib/commands/gitlab/ci/job/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/ci/job/list.js)_
 
 ## `simply gitlab ci job log`
 
@@ -504,7 +506,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/ci/job/log.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/job/log.js)_
+_See code: [lib/commands/gitlab/ci/job/log.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/ci/job/log.js)_
 
 ## `simply gitlab ci variable list`
 
@@ -568,7 +570,7 @@ FLAG DESCRIPTIONS
     where this output is going.
 ```
 
-_See code: [lib/commands/gitlab/ci/variable/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/variable/list.js)_
+_See code: [lib/commands/gitlab/ci/variable/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/ci/variable/list.js)_
 
 ## `simply gitlab commit compare`
 
@@ -628,7 +630,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/compare.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/compare.js)_
+_See code: [lib/commands/gitlab/commit/compare.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/commit/compare.js)_
 
 ## `simply gitlab commit create`
 
@@ -701,7 +703,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/create.js)_
+_See code: [lib/commands/gitlab/commit/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/commit/create.js)_
 
 ## `simply gitlab commit diff`
 
@@ -756,7 +758,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/diff.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/diff.js)_
+_See code: [lib/commands/gitlab/commit/diff.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/commit/diff.js)_
 
 ## `simply gitlab commit list`
 
@@ -821,7 +823,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/list.js)_
+_See code: [lib/commands/gitlab/commit/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/commit/list.js)_
 
 ## `simply gitlab commit view`
 
@@ -875,7 +877,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/view.js)_
+_See code: [lib/commands/gitlab/commit/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/commit/view.js)_
 
 ## `simply gitlab config apply`
 
@@ -954,7 +956,7 @@ FLAG DESCRIPTIONS
     the config does not target is an error rather than a silent no-op.
 ```
 
-_See code: [lib/commands/gitlab/config/apply.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/config/apply.js)_
+_See code: [lib/commands/gitlab/config/apply.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/config/apply.js)_
 
 ## `simply gitlab config export`
 
@@ -1018,7 +1020,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/config/export.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/config/export.js)_
+_See code: [lib/commands/gitlab/config/export.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/config/export.js)_
 
 ## `simply gitlab config plan`
 
@@ -1098,7 +1100,7 @@ FLAG DESCRIPTIONS
     the config does not target is an error rather than a silent no-op.
 ```
 
-_See code: [lib/commands/gitlab/config/plan.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/config/plan.js)_
+_See code: [lib/commands/gitlab/config/plan.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/config/plan.js)_
 
 ## `simply gitlab file create`
 
@@ -1162,7 +1164,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/file/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/file/create.js)_
+_See code: [lib/commands/gitlab/file/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/file/create.js)_
 
 ## `simply gitlab file update`
 
@@ -1228,7 +1230,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/file/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/file/update.js)_
+_See code: [lib/commands/gitlab/file/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/file/update.js)_
 
 ## `simply gitlab file view`
 
@@ -1287,7 +1289,68 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/file/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/file/view.js)_
+_See code: [lib/commands/gitlab/file/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/file/view.js)_
+
+## `simply gitlab group member check`
+
+Check whether a user is a member of a group.
+
+```
+USAGE
+  $ simply gitlab group member check --group <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--user <value>] [--direct]
+
+FLAGS
+  --direct         Count only membership granted on the group itself, not inherited from a parent.
+  --group=<value>  (required) Group id, or its full path such as parent/child.
+  --user=<value>   Username or numeric user id. Defaults to the user the token belongs to.
+
+CONNECTION FLAGS
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  Check whether a user is a member of a group.
+
+  Checks the user named by --user, or the user the token belongs to when it is omitted. Membership inherited from a
+  parent group counts, unless you pass --direct. A membership counts only when it is active: one still awaiting approval
+  is reported, but is not a membership.
+
+  Not being a member is an answer, not a failure: the command exits 0 and says so. With --json, read "member". A
+  non-zero exit means the question could not be answered, for example because the group does not exist or the token was
+  refused.
+
+EXAMPLES
+  $ simply gitlab group member check --group platform/salesforce
+
+  $ simply gitlab group member check --group platform/salesforce --user grace --json
+
+  $ simply gitlab group member check --group 42 --user 31 --direct
+
+FLAG DESCRIPTIONS
+  -e, --env-file=<value>  Path to a .env file holding connection settings.
+
+    Loaded before anything else. Variables already present in the environment win, so the file never overrides an
+    explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
+```
+
+_See code: [lib/commands/gitlab/group/member/check.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/group/member/check.js)_
 
 ## `simply gitlab mr comment list`
 
@@ -1353,7 +1416,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/comment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/comment/list.js)_
+_See code: [lib/commands/gitlab/mr/comment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/mr/comment/list.js)_
 
 ## `simply gitlab mr create`
 
@@ -1426,7 +1489,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/create.js)_
+_See code: [lib/commands/gitlab/mr/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/mr/create.js)_
 
 ## `simply gitlab mr list`
 
@@ -1493,7 +1556,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/list.js)_
+_See code: [lib/commands/gitlab/mr/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/mr/list.js)_
 
 ## `simply gitlab mr merge`
 
@@ -1569,7 +1632,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/merge.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/merge.js)_
+_See code: [lib/commands/gitlab/mr/merge.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/mr/merge.js)_
 
 ## `simply gitlab mr update`
 
@@ -1645,7 +1708,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/update.js)_
+_See code: [lib/commands/gitlab/mr/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/mr/update.js)_
 
 ## `simply gitlab mr view`
 
@@ -1705,7 +1768,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/view.js)_
+_See code: [lib/commands/gitlab/mr/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/mr/view.js)_
 
 ## `simply gitlab project create`
 
@@ -1800,7 +1863,7 @@ FLAG DESCRIPTIONS
     Defaults to the namespace of the token owner.
 ```
 
-_See code: [lib/commands/gitlab/project/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/project/create.js)_
+_See code: [lib/commands/gitlab/project/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/project/create.js)_
 
 ## `simply gitlab project list`
 
@@ -1859,7 +1922,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/project/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/project/list.js)_
+_See code: [lib/commands/gitlab/project/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/project/list.js)_
 
 ## `simply gitlab project view`
 
@@ -1912,7 +1975,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/project/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/project/view.js)_
+_See code: [lib/commands/gitlab/project/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/project/view.js)_
 
 ## `simply gitlab release create`
 
@@ -1979,7 +2042,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/release/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/release/create.js)_
+_See code: [lib/commands/gitlab/release/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/release/create.js)_
 
 ## `simply gitlab release list`
 
@@ -2033,7 +2096,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/release/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/release/list.js)_
+_See code: [lib/commands/gitlab/release/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/release/list.js)_
 
 ## `simply gitlab release view`
 
@@ -2087,7 +2150,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/release/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/release/view.js)_
+_See code: [lib/commands/gitlab/release/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/release/view.js)_
 
 ## `simply gitlab search`
 
@@ -2154,7 +2217,7 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/search.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/search.js)_
+_See code: [lib/commands/gitlab/search.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/search.js)_
 
 ## `simply gitlab tag list`
 
@@ -2215,7 +2278,56 @@ FLAG DESCRIPTIONS
     token settings.
 ```
 
-_See code: [lib/commands/gitlab/tag/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/tag/list.js)_
+_See code: [lib/commands/gitlab/tag/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/tag/list.js)_
+
+## `simply gitlab user view`
+
+Show the user the configured token belongs to.
+
+```
+USAGE
+  $ simply gitlab user view [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--gitlab-token-kind
+    personal|job]
+
+CONNECTION FLAGS
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  Show the user the configured token belongs to.
+
+  The quickest check that a token works and belongs to who you think: a token that is wrong, expired, or revoked fails
+  with exit code 3. A CI job token cannot read this endpoint, so it fails too. Use --json for the full payload.
+
+EXAMPLES
+  $ simply gitlab user view
+
+  $ simply gitlab user view --json
+
+FLAG DESCRIPTIONS
+  -e, --env-file=<value>  Path to a .env file holding connection settings.
+
+    Loaded before anything else. Variables already present in the environment win, so the file never overrides an
+    explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
+```
+
+_See code: [lib/commands/gitlab/user/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.13.1/packages/simply-gitlab/lib/commands/gitlab/user/view.js)_
 <!-- commandsstop -->
 
 ## License

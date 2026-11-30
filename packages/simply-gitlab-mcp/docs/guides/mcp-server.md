@@ -306,7 +306,7 @@ A few things make the agent's job easier:
 
 ## Let the agent write
 
-Started without options, the server registers only the 22 read tools. Start it with
+Started without options, the server registers only the 24 read tools. Start it with
 `--allow-writes` to also register the nine that create a project, create a branch, write a file,
 push a commit, create a release, or open, update, and merge a merge request. Even then, `SIMPLY_GITLAB_READ_ONLY` in the environment refuses every
 write, exactly as it does for the CLI.
@@ -397,6 +397,8 @@ With writes allowed:
 | `gitlab_ci_environment_list` |                                |
 | `gitlab_config_export`       |                                |
 | `gitlab_config_plan`         |                                |
+| `gitlab_user_view`           |                                |
+| `gitlab_group_member_check`  |                                |
 | `gitlab_search`              |                                |
 
 ### CI variable values are never returned

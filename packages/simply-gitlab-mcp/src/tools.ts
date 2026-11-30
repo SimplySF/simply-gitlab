@@ -16,6 +16,7 @@
 
 import {
   assertIid,
+  checkGroupMembership,
   ConfigError,
   EXPORTABLE_SECTIONS,
   exportConfig,
@@ -1004,6 +1005,38 @@ export const TOOLS: readonly ToolSpec[] = [
         ...(planToJson(plan) as object),
       };
     },
+  }),
+
+  // --- Users and groups ---
+  tool({
+    name: 'gitlab_user_view',
+    title: 'GitLab: view the authenticated user',
+    description:
+      'Return the user the configured token belongs to: username, name, id, and state. Call this ' +
+      'to confirm the connection works and to learn whose permissions the other tools act with. ' +
+      'A CI job token cannot read this endpoint.',
+    command: ['gitlab', 'user', 'view'],
+    kind: 'read',
+    inputSchema: {},
+    run: (ctx) => ctx.gitlab().getCurrentUser(),
+  }),
+  tool({
+    name: 'gitlab_group_member_check',
+    title: 'GitLab: check group membership',
+    description:
+      'Check whether a user, or the authenticated user when "user" is omitted, is a member of a ' +
+      'group, and at what access level. Membership inherited from a parent group counts unless ' +
+      '"direct" is true, and only an active membership counts. Not being a member is a normal ' +
+      'result with "member": false, not an error. An error means the group or user could not be found.',
+    command: ['gitlab', 'group', 'member', 'check'],
+    kind: 'read',
+    inputSchema: {
+      group: z.string().describe('Group id, or its full path such as parent/child. Not URL-encoded.'),
+      user: z.string().optional().describe('Username or numeric user id. Defaults to the authenticated user.'),
+      direct: z.boolean().optional().describe('Count only membership granted on the group itself.'),
+    },
+    run: (ctx, input) =>
+      checkGroupMembership(ctx.gitlab(), input.group, { user: input.user, direct: input.direct === true || undefined }),
   }),
 
   // --- Search ---

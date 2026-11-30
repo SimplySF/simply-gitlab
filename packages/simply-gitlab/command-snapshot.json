@@ -263,6 +263,14 @@
   },
   {
     "alias": [],
+    "command": "gitlab:group:member:check",
+    "flagAliases": [],
+    "flagChars": ["e"],
+    "flags": ["direct", "env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "group", "json", "user"],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
     "command": "gitlab:mr:comment:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
@@ -527,6 +535,14 @@
       "search",
       "sort"
     ],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
+    "command": "gitlab:user:view",
+    "flagAliases": [],
+    "flagChars": ["e"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json"],
     "plugin": "@simplysf/simply-gitlab"
   }
 ]

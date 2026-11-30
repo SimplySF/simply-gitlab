@@ -61,6 +61,7 @@ export {
   type CommitAction,
   type CompareOptions,
   type FileOptions,
+  type GetGroupMemberOptions,
   type GetMergeRequestOptions,
   type JobScope,
   type ListBranchesOptions,
@@ -141,6 +142,14 @@ export {
   type FileWriteInput,
 } from './repository-files.js';
 export { buildReleaseCreateBody, type ReleaseCreateInput } from './releases.js';
+export {
+  accessLevelName,
+  checkGroupMembership,
+  resolveUserId,
+  type CheckGroupMembershipOptions,
+  type GroupMembership,
+  type UserRef,
+} from './groups.js';
 export { ADVANCED_SCOPES, BASIC_SCOPES, needsAdvancedSearch, searchColumns } from './search.js';
 
 // --- Configuration baselines (docs/design/0007-configuration-baselines.md) ---

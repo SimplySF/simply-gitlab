@@ -139,6 +139,11 @@ export interface CompareOptions {
   readonly straight?: boolean;
 }
 
+export interface GetGroupMemberOptions {
+  /** Count only membership granted on the group itself, not membership inherited from a parent. */
+  readonly direct?: boolean;
+}
+
 export interface GetMergeRequestOptions {
   /**
    * Ask GitLab to work `detailed_merge_status` out again rather than return what it cached. Right
@@ -254,6 +259,38 @@ export class GitLabClient {
   /** A group or a user namespace, by id or URL-encoded full path — the same route serves both. */
   public async getNamespace(namespace: ProjectRef): Promise<unknown> {
     return this.request(`/namespaces/${segment(namespace)}`, { method: 'GET' });
+  }
+
+  // --- Users and group members ---
+
+  /** The user the configured token belongs to. A CI job token cannot call this endpoint. */
+  public async getCurrentUser(): Promise<unknown> {
+    return this.request('/user', { method: 'GET' });
+  }
+
+  /**
+   * The user with exactly this username, or `undefined`. GitLab's `username` filter is an exact,
+   * case-insensitive match, so at most one user comes back.
+   */
+  public async findUserByUsername(username: string): Promise<unknown> {
+    const name = username.trim();
+    if (name === '') throw new ConfigError('A username is required, but an empty value was given.');
+    const users = await this.request<unknown[]>('/users', { method: 'GET', query: { username: name } });
+    return Array.isArray(users) ? users[0] : undefined;
+  }
+
+  /**
+   * One user's membership of a group. By default it includes membership inherited from parent
+   * groups (`members/all`), which is what "may this user act here" asks. `direct` reads only the
+   * membership granted on the group itself. A user who is not a member is a 404 `HttpError`.
+   */
+  public async getGroupMember(
+    group: ProjectRef,
+    userId: number,
+    options: GetGroupMemberOptions = {},
+  ): Promise<unknown> {
+    const route = options.direct === true ? 'members' : 'members/all';
+    return this.request(`/groups/${segment(group)}/${route}/${userId}`, { method: 'GET' });
   }
 
   // --- Repository files ---
