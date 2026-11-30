@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.14.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab%400.13.1...%40simplysf%2Fsimply-gitlab%400.14.0) (2026-11-30)
+
+### Features
+
+- **simply-gitlab-core:** the authenticated user, and group membership ([#65](https://github.com/SimplySF/simply-gitlab/issues/65)) ([2271cf8](https://github.com/SimplySF/simply-gitlab/commit/2271cf8dd6ce63d15131afc9d2322b3780675230))
+
 ## [0.13.1](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab%400.13.0...%40simplysf%2Fsimply-gitlab%400.13.1) (2026-11-30)
 
 **Note:** Version bump only for package @simplysf/simply-gitlab
