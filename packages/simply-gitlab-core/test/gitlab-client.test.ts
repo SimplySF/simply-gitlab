@@ -336,13 +336,16 @@ describe('GitLabClient reads for library callers', () => {
     });
 
     await client().listGroupProjects('platform');
-    await client().listGroupProjects('platform', 500, { simple: false, includeArchived: true });
+    await client().listGroupProjects('platform', 500, { simple: false, includeArchived: true, includeShared: true });
 
     const [defaults, full] = server.requests.map((request) => new URL(request.url, 'http://x').searchParams);
     expect(defaults?.get('simple')).toBe('true');
     expect(defaults?.get('archived')).toBe('false');
+    // Sent explicitly, because GitLab's own default for with_shared is true.
+    expect(defaults?.get('with_shared')).toBe('false');
     expect(full?.get('simple')).toBe('false');
     expect(full?.has('archived')).toBe(false);
+    expect(full?.get('with_shared')).toBe('true');
     expect(full?.get('include_subgroups')).toBe('true');
   });
 });
