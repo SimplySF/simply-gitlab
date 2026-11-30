@@ -97,21 +97,25 @@ Which client methods use it:
 
 ### Client additions
 
-| Method                                                           | Endpoint                                                 |
-| ---------------------------------------------------------------- | -------------------------------------------------------- |
-| `getBranch(project, branch)`                                     | `GET /projects/:id/repository/branches/:branch`          |
-| `compare(project, from, to, { straight? })`                      | `GET /projects/:id/repository/compare`                   |
-| `getRawFile(project, filePath, { ref })`                         | `GET /projects/:id/repository/files/:path/raw`, as text  |
-| `getRelease(project, tagName)`                                   | `GET /projects/:id/releases/:tag_name`                   |
-| `createRelease(project, body)`                                   | `POST /projects/:id/releases`                            |
-| `getMergeRequest(project, iid, { recheckMergeStatus? })`         | adds `with_merge_status_recheck=true`                    |
-| `listGroupProjects(group, limit, { simple?, includeArchived? })` | defaults unchanged: `simple: true`, active projects only |
+| Method                                                                           | Endpoint                                                                      |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `getBranch(project, branch)`                                                     | `GET /projects/:id/repository/branches/:branch`                               |
+| `compare(project, from, to, { straight? })`                                      | `GET /projects/:id/repository/compare`                                        |
+| `getRawFile(project, filePath, { ref })`                                         | `GET /projects/:id/repository/files/:path/raw`, as text                       |
+| `getRelease(project, tagName)`                                                   | `GET /projects/:id/releases/:tag_name`                                        |
+| `createRelease(project, body)`                                                   | `POST /projects/:id/releases`                                                 |
+| `getMergeRequest(project, iid, { recheckMergeStatus? })`                         | adds `with_merge_status_recheck=true`                                         |
+| `listGroupProjects(group, limit, { simple?, includeArchived?, includeShared? })` | defaults unchanged: `simple: true`, active projects only, owned projects only |
 
 - A missing branch or release is an `HttpError` with `status: 404`, like every other 404. It is not
   `undefined`, because a 404 can also mean the token cannot see the project, and turning that into
   "no" would hide it.
 - `getRawFile` uses the transport's text mode, so a file that is not UTF-8 arrives mangled. Callers
   that need the exact bytes keep using `getFile` and `decodeFileContent`.
+- `includeShared` (added after 0.12.0, for `sfdx-dependabot` in simply-plugins-core) lists the projects
+  other groups have shared into the group as well. `with_shared` is always sent, because GitLab's own
+  default is `true`. Baselines keep the `false` default: a project shared in belongs to another group,
+  and its settings are that group's to hold.
 - `buildReleaseCreateBody` builds the release body for both surfaces. It merges typed fields over
   a raw body and refuses a missing tag with a `ConfigError` that names `--tag`.
 

@@ -155,6 +155,12 @@ export interface ListGroupProjectsOptions {
   readonly simple?: boolean;
   /** Include archived projects as well. Defaults to `false`, which lists only active ones. */
   readonly includeArchived?: boolean;
+  /**
+   * Include projects that other groups have shared into this one. Defaults to `false`, which lists
+   * only the projects the group and its subgroups own. Baselines rely on that default: a project
+   * shared in belongs to another group, and its settings are that group's to hold.
+   */
+  readonly includeShared?: boolean;
 }
 
 export interface WriteFileInput {
@@ -525,7 +531,8 @@ export class GitLabClient {
         include_subgroups: true,
         // GitLab reads `archived=false` as "active only" and no parameter as "both".
         archived: options.includeArchived === true ? undefined : false,
-        with_shared: false,
+        // Sent either way: GitLab's own default for `with_shared` is true.
+        with_shared: options.includeShared === true,
         simple: options.simple ?? true,
       }),
       limit,
