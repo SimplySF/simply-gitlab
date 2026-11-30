@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.12.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab-core%400.11.0...%40simplysf%2Fsimply-gitlab-core%400.12.0) (2026-11-30)
+
+### Features
+
+- **simply-gitlab-core:** job tokens, non-replayable writes, and pipeline reads ([#63](https://github.com/SimplySF/simply-gitlab/issues/63)) ([1c1d42f](https://github.com/SimplySF/simply-gitlab/commit/1c1d42f7dee90d24a40b0afc2ecf444f0a314c6d))
+
 # [0.11.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab-core%400.10.0...%40simplysf%2Fsimply-gitlab-core%400.11.0) (2026-11-12)
 
 ### Features
