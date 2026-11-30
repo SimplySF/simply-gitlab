@@ -41,21 +41,27 @@ export default class GitlabMrView extends GitLabCommand<typeof GitlabMrView> {
   public static override readonly description =
     'Takes the project-scoped iid — the number in the merge request URL — not the instance-wide ' +
     'id. Use --json for the full payload, which carries the pipeline status, approvals, and diff ' +
-    'refs the summary below leaves out.';
+    'refs the summary below leaves out.\n\n' +
+    'Right after a push, GitLab can report a merge status it has not finished working out. ' +
+    '--recheck asks it to work the status out again before answering.';
 
   public static override readonly examples = [
     '<%= config.bin %> <%= command.id %> --project group/project --mr 42',
     '<%= config.bin %> <%= command.id %> --project group/project --mr 42 --json',
+    '<%= config.bin %> <%= command.id %> --project group/project --mr 42 --recheck',
   ];
 
   public static override readonly flags = {
     ...projectFlag,
     mr: Flags.integer({ summary: 'Merge request iid.', required: true }),
+    recheck: Flags.boolean({ summary: 'Ask GitLab to recheck the merge status first.', default: false }),
   };
 
   public async run(): Promise<unknown> {
     const iid = assertIid(this.flags.mr);
-    const mr = (await this.gitlab().getMergeRequest(this.flags.project, iid)) as MergeRequest;
+    const mr = (await this.gitlab().getMergeRequest(this.flags.project, iid, {
+      recheckMergeStatus: this.flags.recheck || undefined,
+    })) as MergeRequest;
 
     this.logSafe(
       formatKeyValue([

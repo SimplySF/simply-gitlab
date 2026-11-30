@@ -15,7 +15,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AuthError, ConfigError, HIDDEN, HttpError } from '@simplysf/simply-gitlab-core';
+import { AuthError, ConfigError, HIDDEN, HttpError, NetworkError } from '@simplysf/simply-gitlab-core';
 import { respondJson, startTestServer, type TestServer } from '@simplysf/simply-gitlab-core/testing';
 import { createContext } from '../src/context.js';
 import { invokeTool, mapError, selectTools } from '../src/server.js';
@@ -207,5 +207,63 @@ describe('mapError', () => {
 
     expect(mapped.message).not.toContain('glpat-0123456789');
     expect(JSON.stringify(mapped.body)).not.toContain('glpat-0123456789');
+  });
+});
+
+describe('mapError: maybeApplied', () => {
+  const env = {};
+
+  it('carries maybeApplied from an HttpError or a NetworkError that set it', () => {
+    expect(mapError(new HttpError('boom', 502, undefined, true), { env })).toMatchObject({ maybeApplied: true });
+    expect(mapError(new NetworkError('reset', true), { env })).toMatchObject({ maybeApplied: true });
+  });
+
+  it('leaves the field out entirely when it is not set', () => {
+    expect(mapError(new HttpError('boom', 502), { env })).not.toHaveProperty('maybeApplied');
+    expect(mapError(new NetworkError('down'), { env })).not.toHaveProperty('maybeApplied');
+  });
+});
+
+describe('the tools added with 0013', () => {
+  it('previews a release create without sending it', async () => {
+    const result = await invokeTool(spec('gitlab_release_create'), context(), {
+      project: 'group/project',
+      tag: 'v2.0.0',
+      ref: 'main',
+      dryRun: true,
+    });
+
+    expect(payload(result)).toStrictEqual({ tag_name: 'v2.0.0', ref: 'main' });
+    expect(server.requests).toHaveLength(0);
+  });
+
+  it('compares two refs and rechecks a merge status when asked', async () => {
+    server.route('/api/v4/projects/group%2Fproject/repository/compare', (_req, res) => {
+      respondJson(res, 200, { commits: [] });
+    });
+    server.route('/api/v4/projects/group%2Fproject/merge_requests/3', (_req, res) => {
+      respondJson(res, 200, { iid: 3 });
+    });
+
+    await invokeTool(spec('gitlab_commit_compare'), context(), { project: 'group/project', from: 'a', to: 'b' });
+    await invokeTool(spec('gitlab_mr_view'), context(), { project: 'group/project', mr: 3, recheck: true });
+
+    expect(server.requests[0]?.url).toContain('from=a&to=b');
+    expect(server.requests[1]?.url).toContain('with_merge_status_recheck=true');
+  });
+
+  it('sends a job token as JOB-TOKEN when the environment says so', async () => {
+    let headers: Record<string, unknown> = {};
+    server.route('/api/v4/projects/group%2Fproject/repository/branches/main', (req, res) => {
+      headers = req.headers;
+      respondJson(res, 200, { name: 'main' });
+    });
+
+    await invokeTool(spec('gitlab_branch_view'), context({ SIMPLY_GITLAB_TOKEN_KIND: 'job' }), {
+      project: 'group/project',
+      branch: 'main',
+    });
+
+    expect(headers['job-token']).toBe('glpat-testing');
   });
 });

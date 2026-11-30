@@ -89,8 +89,9 @@ wrong one does not fail: it addresses a different merge request in a different p
 
 ## Write safety
 
-Six commands change data: `branch create`, `file create`, `file update`, `commit create`,
-`mr create`, and `mr update`. Nothing here deletes anything.
+Nine commands change data: `project create`, `branch create`, `file create`, `file update`,
+`commit create`, `mr create`, `mr update`, `mr merge`, and `release create`. Nothing here deletes
+anything.
 
 **`--dry-run`** is on every one of them. It prints the exact request body that would be sent and
 sends nothing, which is the cheapest way to check a command before running it for real.
@@ -132,10 +133,12 @@ exitCode, status?, body?}}` — and nothing to stdout. Exit codes are identical 
 
 - [`simply gitlab branch create`](#simply-gitlab-branch-create)
 - [`simply gitlab branch list`](#simply-gitlab-branch-list)
+- [`simply gitlab branch view`](#simply-gitlab-branch-view)
 - [`simply gitlab ci environment list`](#simply-gitlab-ci-environment-list)
 - [`simply gitlab ci job list`](#simply-gitlab-ci-job-list)
 - [`simply gitlab ci job log`](#simply-gitlab-ci-job-log)
 - [`simply gitlab ci variable list`](#simply-gitlab-ci-variable-list)
+- [`simply gitlab commit compare`](#simply-gitlab-commit-compare)
 - [`simply gitlab commit create`](#simply-gitlab-commit-create)
 - [`simply gitlab commit diff`](#simply-gitlab-commit-diff)
 - [`simply gitlab commit list`](#simply-gitlab-commit-list)
@@ -155,7 +158,9 @@ exitCode, status?, body?}}` — and nothing to stdout. Exit codes are identical 
 - [`simply gitlab project create`](#simply-gitlab-project-create)
 - [`simply gitlab project list`](#simply-gitlab-project-list)
 - [`simply gitlab project view`](#simply-gitlab-project-view)
+- [`simply gitlab release create`](#simply-gitlab-release-create)
 - [`simply gitlab release list`](#simply-gitlab-release-list)
+- [`simply gitlab release view`](#simply-gitlab-release-view)
 - [`simply gitlab search`](#simply-gitlab-search)
 - [`simply gitlab tag list`](#simply-gitlab-tag-list)
 
@@ -166,7 +171,7 @@ Create a branch.
 ```
 USAGE
   $ simply gitlab branch create -p <value> --branch <value> --ref <value> [--json] [-e <value>] [--gitlab-url <value>]
-    [--gitlab-token <value>] [--dry-run]
+    [--gitlab-token <value>] [--gitlab-token-kind personal|job] [--dry-run]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -176,9 +181,13 @@ FLAGS
       --ref=<value>      (required) Branch, tag, or commit SHA to branch from.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -199,11 +208,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/branch/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/branch/create.js)_
+_See code: [lib/commands/gitlab/branch/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/branch/create.js)_
 
 ## `simply gitlab branch list`
 
@@ -211,8 +226,8 @@ List repository branches.
 
 ```
 USAGE
-  $ simply gitlab branch list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--search <value>]
+  $ simply gitlab branch list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--search <value>]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -221,9 +236,13 @@ FLAGS
       --search=<value>   Return only branches whose name contains this term.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -245,11 +264,72 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/branch/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/branch/list.js)_
+_See code: [lib/commands/gitlab/branch/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/branch/list.js)_
+
+## `simply gitlab branch view`
+
+Show one branch.
+
+```
+USAGE
+  $ simply gitlab branch view -p <value> --branch <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
+    <value>] [--gitlab-token-kind personal|job]
+
+FLAGS
+  -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
+                         group/subgroup/project.
+      --branch=<value>   (required) Exact branch name.
+
+CONNECTION FLAGS
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  Show one branch.
+
+  Looks the branch up by its exact name, unlike branch list --search, which matches any part of a name. A branch that
+  does not exist fails with status 404. So does a project the token cannot see, so a 404 alone does not prove the branch
+  is missing.
+
+EXAMPLES
+  $ simply gitlab branch view --project group/project --branch main
+
+  $ simply gitlab branch view --project group/project --branch release/1.2 --json
+
+FLAG DESCRIPTIONS
+  -e, --env-file=<value>  Path to a .env file holding connection settings.
+
+    Loaded before anything else. Variables already present in the environment win, so the file never overrides an
+    explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
+```
+
+_See code: [lib/commands/gitlab/branch/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/branch/view.js)_
 
 ## `simply gitlab ci environment list`
 
@@ -257,8 +337,8 @@ List a project deployment environments.
 
 ```
 USAGE
-  $ simply gitlab ci environment list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--name <value>] [--search <value>] [--state available|stopped]
+  $ simply gitlab ci environment list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--name <value>] [--search <value>] [--state available|stopped]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -270,9 +350,13 @@ FLAGS
                          <options: available|stopped>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -294,11 +378,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/ci/environment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/ci/environment/list.js)_
+_See code: [lib/commands/gitlab/ci/environment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/environment/list.js)_
 
 ## `simply gitlab ci job list`
 
@@ -306,8 +396,9 @@ List CI jobs for a project.
 
 ```
 USAGE
-  $ simply gitlab ci job list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--scope created|pending|running|failed|success|canceled|skipped|waiting_for_resource|manual...]
+  $ simply gitlab ci job list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--scope
+    created|pending|running|failed|success|canceled|skipped|waiting_for_resource|manual...]
 
 FLAGS
   -p, --project=<value>    (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -318,9 +409,13 @@ FLAGS
                            created|pending|running|failed|success|canceled|skipped|waiting_for_resource|manual>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -341,11 +436,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/ci/job/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/ci/job/list.js)_
+_See code: [lib/commands/gitlab/ci/job/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/job/list.js)_
 
 ## `simply gitlab ci job log`
 
@@ -354,7 +455,7 @@ Print a job log.
 ```
 USAGE
   $ simply gitlab ci job log -p <value> --job <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>] [--tail <value>]
+    <value>] [--gitlab-token-kind personal|job] [--tail <value>]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -363,9 +464,13 @@ FLAGS
       --tail=<value>     [default: 200] Print only the last N lines. 0 prints the whole trace.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -389,11 +494,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/ci/job/log.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/ci/job/log.js)_
+_See code: [lib/commands/gitlab/ci/job/log.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/job/log.js)_
 
 ## `simply gitlab ci variable list`
 
@@ -401,8 +512,8 @@ List a project CI/CD variables.
 
 ```
 USAGE
-  $ simply gitlab ci variable list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--reveal]
+  $ simply gitlab ci variable list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--reveal]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -411,9 +522,13 @@ FLAGS
       --reveal           Print the variable values in clear text.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -438,8 +553,14 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 
   --reveal  Print the variable values in clear text.
 
@@ -447,7 +568,67 @@ FLAG DESCRIPTIONS
     where this output is going.
 ```
 
-_See code: [lib/commands/gitlab/ci/variable/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/ci/variable/list.js)_
+_See code: [lib/commands/gitlab/ci/variable/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/ci/variable/list.js)_
+
+## `simply gitlab commit compare`
+
+Compare two branches, tags, or commits.
+
+```
+USAGE
+  $ simply gitlab commit compare -p <value> --from <value> --to <value> [--json] [-e <value>] [--gitlab-url <value>]
+    [--gitlab-token <value>] [--gitlab-token-kind personal|job] [--straight]
+
+FLAGS
+  -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
+                         group/subgroup/project.
+      --from=<value>     (required) Branch, tag, or SHA to compare from.
+      --straight         Compare the two refs directly rather than from where they diverge.
+      --to=<value>       (required) Branch, tag, or SHA to compare to.
+
+CONNECTION FLAGS
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  Compare two branches, tags, or commits.
+
+  Lists the commits on --to that are not on --from, and counts the files they change. By default the comparison starts
+  where the two refs diverge, which answers "what would merging --to bring in". --straight compares the two refs
+  directly instead.
+
+  GitLab limits how much one comparison returns and says so in the payload rather than failing; this command says so
+  too. Use --json for the diffs themselves.
+
+EXAMPLES
+  $ simply gitlab commit compare --project group/project --from v1.2.0 --to main
+
+  $ simply gitlab commit compare --project group/project --from main --to feature --straight --json
+
+FLAG DESCRIPTIONS
+  -e, --env-file=<value>  Path to a .env file holding connection settings.
+
+    Loaded before anything else. Variables already present in the environment win, so the file never overrides an
+    explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
+```
+
+_See code: [lib/commands/gitlab/commit/compare.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/compare.js)_
 
 ## `simply gitlab commit create`
 
@@ -456,8 +637,9 @@ Commit several file changes at once.
 ```
 USAGE
   $ simply gitlab commit create -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
-    [--dry-run] [--branch <value>] [--message <value>] [--actions <value>] [--start-branch <value>] [--start-sha
-    <value>] [--author-email <value>] [--author-name <value>] [--force] [--body <value> | --body-file <value>]
+    [--gitlab-token-kind personal|job] [--dry-run] [--branch <value>] [--message <value>] [--actions <value>]
+    [--start-branch <value>] [--start-sha <value>] [--author-email <value>] [--author-name <value>] [--force] [--body
+    <value> | --body-file <value>]
 
 FLAGS
   -p, --project=<value>       (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -475,9 +657,13 @@ FLAGS
       --start-sha=<value>     Commit SHA to start the new commit from.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -505,11 +691,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/commit/create.js)_
+_See code: [lib/commands/gitlab/commit/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/create.js)_
 
 ## `simply gitlab commit diff`
 
@@ -518,7 +710,7 @@ Show the changes a commit made.
 ```
 USAGE
   $ simply gitlab commit diff -p <value> --sha <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>] [--stat]
+    <value>] [--gitlab-token-kind personal|job] [--stat]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -527,9 +719,13 @@ FLAGS
       --stat             List the changed files without printing the hunks.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -550,11 +746,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/diff.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/commit/diff.js)_
+_See code: [lib/commands/gitlab/commit/diff.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/diff.js)_
 
 ## `simply gitlab commit list`
 
@@ -562,8 +764,9 @@ List repository commits.
 
 ```
 USAGE
-  $ simply gitlab commit list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--ref <value>] [--path <value>] [--since <value>] [--until <value>] [--author <value>] [--stats]
+  $ simply gitlab commit list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--ref <value>] [--path <value>] [--since <value>] [--until
+    <value>] [--author <value>] [--stats]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -577,9 +780,13 @@ FLAGS
       --until=<value>    Only commits on or before this ISO 8601 timestamp.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -604,11 +811,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/commit/list.js)_
+_See code: [lib/commands/gitlab/commit/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/list.js)_
 
 ## `simply gitlab commit view`
 
@@ -617,7 +830,7 @@ Show one commit.
 ```
 USAGE
   $ simply gitlab commit view -p <value> --sha <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>]
+    <value>] [--gitlab-token-kind personal|job]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -625,9 +838,13 @@ FLAGS
       --sha=<value>      (required) Commit SHA, or the name of a branch or tag.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -648,11 +865,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/commit/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/commit/view.js)_
+_See code: [lib/commands/gitlab/commit/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/commit/view.js)_
 
 ## `simply gitlab config apply`
 
@@ -660,8 +883,8 @@ Bring projects onto a baseline config.
 
 ```
 USAGE
-  $ simply gitlab config apply -c <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--target
-    <value>...] [--concurrency <value>] [--fail-fast] [--dry-run]
+  $ simply gitlab config apply -c <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--target <value>...] [--concurrency <value>] [--fail-fast] [--dry-run]
 
 FLAGS
   -c, --config=<value>       (required) Path to the baseline configuration file.
@@ -671,9 +894,13 @@ FLAGS
       --target=<value>...    Limit the run to this project path. Repeatable.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -707,13 +934,19 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
 
   --concurrency=<value>  How many targets to work on at once.
 
     Small by default. The client already retries a rate-limited request with a capped Retry-After, so raising this
     trades a shared instance responsiveness for very little wall-clock time.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 
   --target=<value>...  Limit the run to this project path. Repeatable.
 
@@ -721,7 +954,7 @@ FLAG DESCRIPTIONS
     the config does not target is an error rather than a silent no-op.
 ```
 
-_See code: [lib/commands/gitlab/config/apply.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/config/apply.js)_
+_See code: [lib/commands/gitlab/config/apply.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/config/apply.js)_
 
 ## `simply gitlab config export`
 
@@ -730,7 +963,8 @@ Write a baseline config describing an existing project.
 ```
 USAGE
   $ simply gitlab config export -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
-    [--section settings|protectedBranches|protectedTags|approvals|approvalRules|pushRules|badges|variables...]
+    [--gitlab-token-kind personal|job] [--section
+    settings|protectedBranches|protectedTags|approvals|approvalRules|pushRules|badges|variables...]
 
 FLAGS
   -p, --project=<value>      (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -740,9 +974,13 @@ FLAGS
                              |variables>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -770,11 +1008,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/config/export.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/config/export.js)_
+_See code: [lib/commands/gitlab/config/export.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/config/export.js)_
 
 ## `simply gitlab config plan`
 
@@ -782,8 +1026,8 @@ Report how projects differ from a baseline config.
 
 ```
 USAGE
-  $ simply gitlab config plan -c <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--target
-    <value>...] [--concurrency <value>] [--fail-fast] [--fail-on-drift]
+  $ simply gitlab config plan -c <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--target <value>...] [--concurrency <value>] [--fail-fast] [--fail-on-drift]
 
 FLAGS
   -c, --config=<value>       (required) Path to the baseline configuration file.
@@ -793,9 +1037,13 @@ FLAGS
       --target=<value>...    Limit the run to this project path. Repeatable.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -830,13 +1078,19 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
 
   --concurrency=<value>  How many targets to work on at once.
 
     Small by default. The client already retries a rate-limited request with a capped Retry-After, so raising this
     trades a shared instance responsiveness for very little wall-clock time.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 
   --target=<value>...  Limit the run to this project path. Repeatable.
 
@@ -844,7 +1098,7 @@ FLAG DESCRIPTIONS
     the config does not target is an error rather than a silent no-op.
 ```
 
-_See code: [lib/commands/gitlab/config/plan.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/config/plan.js)_
+_See code: [lib/commands/gitlab/config/plan.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/config/plan.js)_
 
 ## `simply gitlab file create`
 
@@ -853,8 +1107,8 @@ Create a file in a repository.
 ```
 USAGE
   $ simply gitlab file create -p <value> --path <value> --branch <value> --message <value> [--json] [-e <value>]
-    [--gitlab-url <value>] [--gitlab-token <value>] [--dry-run] [--content <value> | --content-file <value>]
-    [--start-branch <value>] [--author-email <value>] [--author-name <value>]
+    [--gitlab-url <value>] [--gitlab-token <value>] [--gitlab-token-kind personal|job] [--dry-run] [--content <value> |
+    --content-file <value>] [--start-branch <value>] [--author-email <value>] [--author-name <value>]
 
 FLAGS
   -p, --project=<value>       (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -870,9 +1124,13 @@ FLAGS
       --start-branch=<value>  Branch to create --branch from, if it does not exist.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -894,11 +1152,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/file/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/file/create.js)_
+_See code: [lib/commands/gitlab/file/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/file/create.js)_
 
 ## `simply gitlab file update`
 
@@ -907,8 +1171,9 @@ Replace a file in a repository.
 ```
 USAGE
   $ simply gitlab file update -p <value> --path <value> --branch <value> --message <value> [--json] [-e <value>]
-    [--gitlab-url <value>] [--gitlab-token <value>] [--dry-run] [--content <value> | --content-file <value>]
-    [--start-branch <value>] [--last-commit-id <value>] [--author-email <value>] [--author-name <value>]
+    [--gitlab-url <value>] [--gitlab-token <value>] [--gitlab-token-kind personal|job] [--dry-run] [--content <value> |
+    --content-file <value>] [--start-branch <value>] [--last-commit-id <value>] [--author-email <value>] [--author-name
+    <value>]
 
 FLAGS
   -p, --project=<value>         (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -925,9 +1190,13 @@ FLAGS
       --start-branch=<value>    Branch to create --branch from, if it does not exist.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -949,11 +1218,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/file/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/file/update.js)_
+_See code: [lib/commands/gitlab/file/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/file/update.js)_
 
 ## `simply gitlab file view`
 
@@ -962,7 +1237,7 @@ Print a file from a repository.
 ```
 USAGE
   $ simply gitlab file view -p <value> --path <value> --ref <value> [--json] [-e <value>] [--gitlab-url <value>]
-    [--gitlab-token <value>] [--raw]
+    [--gitlab-token <value>] [--gitlab-token-kind personal|job] [--raw]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -972,9 +1247,13 @@ FLAGS
       --ref=<value>      (required) Branch, tag, or commit SHA to read from.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -998,11 +1277,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/file/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/file/view.js)_
+_See code: [lib/commands/gitlab/file/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/file/view.js)_
 
 ## `simply gitlab mr comment list`
 
@@ -1011,7 +1296,7 @@ List the comments on a merge request.
 ```
 USAGE
   $ simply gitlab mr comment list -p <value> --mr <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>] [--limit <value>] [--sort asc|desc] [--include-system | --code-only]
+    <value>] [--gitlab-token-kind personal|job] [--limit <value>] [--sort asc|desc] [--include-system | --code-only]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1024,9 +1309,13 @@ FLAGS
                          <options: asc|desc>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1054,11 +1343,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/comment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/mr/comment/list.js)_
+_See code: [lib/commands/gitlab/mr/comment/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/comment/list.js)_
 
 ## `simply gitlab mr create`
 
@@ -1067,9 +1362,9 @@ Open a merge request.
 ```
 USAGE
   $ simply gitlab mr create -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
-    [--dry-run] [--source-branch <value>] [--target-branch <value>] [--title <value>] [--description <value>] [--draft]
-    [--squash] [--remove-source-branch] [--assignee-id <value>...] [--reviewer-id <value>...] [--labels <value>]
-    [--milestone-id <value>] [--body <value> | --body-file <value>]
+    [--gitlab-token-kind personal|job] [--dry-run] [--source-branch <value>] [--target-branch <value>] [--title <value>]
+    [--description <value>] [--draft] [--squash] [--remove-source-branch] [--assignee-id <value>...] [--reviewer-id
+    <value>...] [--labels <value>] [--milestone-id <value>] [--body <value> | --body-file <value>]
 
 FLAGS
   -p, --project=<value>         (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1090,9 +1385,13 @@ FLAGS
       --title=<value>           Merge request title.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1117,11 +1416,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/mr/create.js)_
+_See code: [lib/commands/gitlab/mr/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/create.js)_
 
 ## `simply gitlab mr list`
 
@@ -1129,9 +1434,10 @@ List merge requests for a project.
 
 ```
 USAGE
-  $ simply gitlab mr list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--state opened|closed|locked|merged|all] [--source-branch <value>] [--target-branch <value>]
-    [--author-username <value>] [--reviewer-username <value>] [--labels <value>] [--search <value>]
+  $ simply gitlab mr list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--state opened|closed|locked|merged|all] [--source-branch
+    <value>] [--target-branch <value>] [--author-username <value>] [--reviewer-username <value>] [--labels <value>]
+    [--search <value>]
 
 FLAGS
   -p, --project=<value>            (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1147,9 +1453,13 @@ FLAGS
       --target-branch=<value>      Only merge requests into this target branch.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1173,11 +1483,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/mr/list.js)_
+_See code: [lib/commands/gitlab/mr/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/list.js)_
 
 ## `simply gitlab mr merge`
 
@@ -1186,8 +1502,8 @@ Merge a merge request, or add it to the merge train.
 ```
 USAGE
   $ simply gitlab mr merge -p <value> --mr <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>] [--dry-run] [--sha <value>] [--auto-merge | --skip-merge-train] [--squash] [--remove-source-branch]
-    [--merge-commit-message <value>] [--squash-commit-message <value>] [--confirm]
+    <value>] [--gitlab-token-kind personal|job] [--dry-run] [--sha <value>] [--auto-merge | --skip-merge-train]
+    [--squash] [--remove-source-branch] [--merge-commit-message <value>] [--squash-commit-message <value>] [--confirm]
 
 FLAGS
   -p, --project=<value>                (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1205,9 +1521,13 @@ FLAGS
       --squash-commit-message=<value>  Custom squash commit message.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1239,11 +1559,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/merge.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/mr/merge.js)_
+_See code: [lib/commands/gitlab/mr/merge.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/merge.js)_
 
 ## `simply gitlab mr update`
 
@@ -1252,9 +1578,9 @@ Change an existing merge request.
 ```
 USAGE
   $ simply gitlab mr update -p <value> --mr <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>] [--dry-run] [--title <value>] [--description <value>] [--target-branch <value>] [--state close|reopen]
-    [--squash] [--remove-source-branch] [--assignee-id <value>...] [--reviewer-id <value>...] [--labels <value>]
-    [--milestone-id <value>] [--body <value> | --body-file <value>]
+    <value>] [--gitlab-token-kind personal|job] [--dry-run] [--title <value>] [--description <value>] [--target-branch
+    <value>] [--state close|reopen] [--squash] [--remove-source-branch] [--assignee-id <value>...] [--reviewer-id
+    <value>...] [--labels <value>] [--milestone-id <value>] [--body <value> | --body-file <value>]
 
 FLAGS
   -p, --project=<value>            (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1276,9 +1602,13 @@ FLAGS
       --title=<value>              New title.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1305,11 +1635,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/mr/update.js)_
+_See code: [lib/commands/gitlab/mr/update.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/update.js)_
 
 ## `simply gitlab mr view`
 
@@ -1318,17 +1654,22 @@ Show one merge request.
 ```
 USAGE
   $ simply gitlab mr view -p <value> --mr <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
-    <value>]
+    <value>] [--gitlab-token-kind personal|job] [--recheck]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
                          group/subgroup/project.
       --mr=<value>       (required) Merge request iid.
+      --recheck          Ask GitLab to recheck the merge status first.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1339,21 +1680,32 @@ DESCRIPTION
   Takes the project-scoped iid — the number in the merge request URL — not the instance-wide id. Use --json for the full
   payload, which carries the pipeline status, approvals, and diff refs the summary below leaves out.
 
+  Right after a push, GitLab can report a merge status it has not finished working out. --recheck asks it to work the
+  status out again before answering.
+
 EXAMPLES
   $ simply gitlab mr view --project group/project --mr 42
 
   $ simply gitlab mr view --project group/project --mr 42 --json
+
+  $ simply gitlab mr view --project group/project --mr 42 --recheck
 
 FLAG DESCRIPTIONS
   -e, --env-file=<value>  Path to a .env file holding connection settings.
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/mr/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/mr/view.js)_
+_See code: [lib/commands/gitlab/mr/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/mr/view.js)_
 
 ## `simply gitlab project create`
 
@@ -1361,10 +1713,11 @@ Create a project, blank or from a template.
 
 ```
 USAGE
-  $ simply gitlab project create [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--dry-run] [--name
-    <value>] [--path <value>] [--namespace <value>] [--description <value>] [--visibility private|internal|public]
-    [--default-branch <value>] [--initialize-with-readme] [--topics <value>] [--template <value>] [--custom-template]
-    [--template-group <value>] [--template-project <value>] [--body <value> | --body-file <value>]
+  $ simply gitlab project create [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--gitlab-token-kind
+    personal|job] [--dry-run] [--name <value>] [--path <value>] [--namespace <value>] [--description <value>]
+    [--visibility private|internal|public] [--default-branch <value>] [--initialize-with-readme] [--topics <value>]
+    [--template <value>] [--custom-template] [--template-group <value>] [--template-project <value>] [--body <value> |
+    --body-file <value>]
 
 FLAGS
   --body=<value>              Raw JSON request body.
@@ -1389,9 +1742,13 @@ FLAGS
                               <options: private|internal|public>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1429,15 +1786,21 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 
   --namespace=<value>  Group or user namespace to create the project in, by id or full path.
 
     Defaults to the namespace of the token owner.
 ```
 
-_See code: [lib/commands/gitlab/project/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/project/create.js)_
+_See code: [lib/commands/gitlab/project/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/project/create.js)_
 
 ## `simply gitlab project list`
 
@@ -1445,8 +1808,8 @@ List projects you can see.
 
 ```
 USAGE
-  $ simply gitlab project list [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit <value>]
-    [--search <value>] [--membership] [--owned] [--simple]
+  $ simply gitlab project list [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--gitlab-token-kind
+    personal|job] [--limit <value>] [--search <value>] [--membership] [--owned] [--simple]
 
 FLAGS
   --limit=<value>   [default: 20] Maximum number of projects to return across all pages.
@@ -1456,9 +1819,13 @@ FLAGS
   --simple          Return only the core fields, for a much smaller payload.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1482,11 +1849,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/project/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/project/list.js)_
+_See code: [lib/commands/gitlab/project/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/project/list.js)_
 
 ## `simply gitlab project view`
 
@@ -1495,15 +1868,20 @@ Show one project.
 ```
 USAGE
   $ simply gitlab project view -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
                          group/subgroup/project.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1524,11 +1902,84 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/project/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/project/view.js)_
+_See code: [lib/commands/gitlab/project/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/project/view.js)_
+
+## `simply gitlab release create`
+
+Create a release.
+
+```
+USAGE
+  $ simply gitlab release create -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--dry-run] [--tag <value>] [--name <value>] [--description <value>] [--ref
+    <value>] [--milestone <value>...] [--released-at <value>] [--body <value> | --body-file <value>]
+
+FLAGS
+  -p, --project=<value>       (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
+                              group/subgroup/project.
+      --body=<value>          Raw JSON request body.
+      --body-file=<value>     Path to a file holding the raw JSON request body.
+      --description=<value>   Release notes, as Markdown.
+      --dry-run               Print the request that would be sent and exit without sending it.
+      --milestone=<value>...  Milestone title to associate. Repeatable.
+      --name=<value>          Release title. GitLab uses the tag name when it is omitted.
+      --ref=<value>           Branch, tag, or SHA to create the tag from, when it does not exist yet.
+      --released-at=<value>   Release date, as ISO 8601. Defaults to now.
+      --tag=<value>           Tag to attach the release to.
+
+CONNECTION FLAGS
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  Create a release.
+
+  Attaches a release to --tag. When the tag does not exist yet, pass --ref and GitLab creates the tag there first. When
+  the tag exists, --ref is ignored, so this never moves a tag. A tag carries at most one release, and a second create
+  for it is refused with status 409.
+
+  --body or --body-file supplies raw JSON for anything the flags do not cover, such as asset links. Use --dry-run to see
+  exactly what would be sent.
+
+EXAMPLES
+  $ simply gitlab release create --project group/project --tag v1.2.0 --name 1.2.0 --description "Bug fixes."
+
+  $ simply gitlab release create --project group/project --tag v1.3.0 --ref main --dry-run
+
+FLAG DESCRIPTIONS
+  -e, --env-file=<value>  Path to a .env file holding connection settings.
+
+    Loaded before anything else. Variables already present in the environment win, so the file never overrides an
+    explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
+```
+
+_See code: [lib/commands/gitlab/release/create.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/release/create.js)_
 
 ## `simply gitlab release list`
 
@@ -1536,8 +1987,8 @@ List releases for a project.
 
 ```
 USAGE
-  $ simply gitlab release list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>]
+  $ simply gitlab release list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>]
 
 FLAGS
   -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1545,9 +1996,13 @@ FLAGS
       --limit=<value>    [default: 20] Maximum number of releases to return across all pages.
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1568,11 +2023,71 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/release/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/release/list.js)_
+_See code: [lib/commands/gitlab/release/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/release/list.js)_
+
+## `simply gitlab release view`
+
+Show one release.
+
+```
+USAGE
+  $ simply gitlab release view -p <value> --tag <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token
+    <value>] [--gitlab-token-kind personal|job]
+
+FLAGS
+  -p, --project=<value>  (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
+                         group/subgroup/project.
+      --tag=<value>      (required) Tag the release is attached to.
+
+CONNECTION FLAGS
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  Show one release.
+
+  Looks the release up by its tag. A tag that has no release fails with status 404, as does a project the token cannot
+  see. Use --json for asset links and milestones.
+
+EXAMPLES
+  $ simply gitlab release view --project group/project --tag v1.2.0
+
+  $ simply gitlab release view --project group/project --tag v1.2.0 --json
+
+FLAG DESCRIPTIONS
+  -e, --env-file=<value>  Path to a .env file holding connection settings.
+
+    Loaded before anything else. Variables already present in the environment win, so the file never overrides an
+    explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
+```
+
+_See code: [lib/commands/gitlab/release/view.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/release/view.js)_
 
 ## `simply gitlab search`
 
@@ -1582,8 +2097,8 @@ Search GitLab.
 USAGE
   $ simply gitlab search --scope
     projects|issues|merge_requests|milestones|wiki_blobs|commits|blobs|notes|users|snippet_titles --query <value>
-    [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit <value>] [--project <value> | --group
-    <value>]
+    [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--gitlab-token-kind personal|job] [--limit
+    <value>] [--project <value> | --group <value>]
 
 FLAGS
   --group=<value>    Search within this group id or path.
@@ -1595,9 +2110,13 @@ FLAGS
                      projects|issues|merge_requests|milestones|wiki_blobs|commits|blobs|notes|users|snippet_titles>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1625,11 +2144,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/search.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/search.js)_
+_See code: [lib/commands/gitlab/search.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/search.js)_
 
 ## `simply gitlab tag list`
 
@@ -1637,8 +2162,9 @@ List repository tags.
 
 ```
 USAGE
-  $ simply gitlab tag list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>] [--limit
-    <value>] [--search <value>] [--order-by name|updated|version] [--sort asc|desc]
+  $ simply gitlab tag list -p <value> [--json] [-e <value>] [--gitlab-url <value>] [--gitlab-token <value>]
+    [--gitlab-token-kind personal|job] [--limit <value>] [--search <value>] [--order-by name|updated|version] [--sort
+    asc|desc]
 
 FLAGS
   -p, --project=<value>    (required) [env: SIMPLY_GITLAB_PROJECT] Project id, or its full path such as
@@ -1651,9 +2177,13 @@ FLAGS
                            <options: asc|desc>
 
 CONNECTION FLAGS
-  -e, --env-file=<value>      Path to a .env file holding connection settings.
-      --gitlab-token=<value>  [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
-      --gitlab-url=<value>    [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to https://gitlab.com.
+  -e, --env-file=<value>            Path to a .env file holding connection settings.
+      --gitlab-token=<value>        [env: SIMPLY_GITLAB_TOKEN] Personal, project, or group access token.
+      --gitlab-token-kind=<option>  [env: SIMPLY_GITLAB_TOKEN_KIND] What kind of token --gitlab-token is. Defaults to
+                                    personal.
+                                    <options: personal|job>
+      --gitlab-url=<value>          [env: SIMPLY_GITLAB_URL] Base URL of the GitLab instance. Defaults to
+                                    https://gitlab.com.
 
 GLOBAL FLAGS
   --json  Format output as json.
@@ -1675,11 +2205,17 @@ FLAG DESCRIPTIONS
 
     Loaded before anything else. Variables already present in the environment win, so the file never overrides an
     explicit export, and only GitLab connection variables (SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN,
-    SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and their deprecated unprefixed names) are read from it. A path
-    that cannot be read is an error.
+    SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of
+    all but the token kind) are read from it. A path that cannot be read is an error.
+
+  --gitlab-token-kind=personal|job  What kind of token --gitlab-token is. Defaults to personal.
+
+    Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different header from every other
+    token. A job token can reach only some endpoints, and which ones depends on the instance and on the project's job
+    token settings.
 ```
 
-_See code: [lib/commands/gitlab/tag/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.11.0/packages/simply-gitlab/lib/commands/gitlab/tag/list.js)_
+_See code: [lib/commands/gitlab/tag/list.js](https://github.com/SimplySF/simply-gitlab/blob/@simplysf/simply-gitlab@0.12.0/packages/simply-gitlab/lib/commands/gitlab/tag/list.js)_
 <!-- commandsstop -->
 
 ## License

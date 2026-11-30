@@ -45,6 +45,7 @@ refactors that keep the public surface identical (though a short doc is welcome 
 | 0010 | [`gitlab mcp install`](0010-mcp-install.md)                                                | In progress          |
 | 0011 | [Merging a merge request](0011-merge-request-merge.md)                                     | Implemented          |
 | 0012 | [Prefixing environment variables with `SIMPLY_`](0012-simply-env-prefix.md)                | Implemented (PR #52) |
+| 0013 | [Job tokens, non-replayable writes, and pipeline reads](0013-library-consumer-api.md)      | Implemented          |
 
 ## Template
 

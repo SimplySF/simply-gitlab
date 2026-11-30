@@ -40,6 +40,9 @@ Use the smallest relevant topic document rather than loading the whole directory
 - [Environment variable names](docs/design/0012-simply-env-prefix.md): the `SIMPLY_` prefix, the
   deprecated unprefixed names, how the two resolve and warn, the `--project` rebinding, and loading
   from `--env-file`. Mirrors simply-atlassian's 0023: change both together.
+- [Job tokens and non-replayable writes](docs/design/0013-library-consumer-api.md): `JOB-TOKEN`
+  auth, the transport's `replayable: false` and `maybeApplied`, why `commit create` is not retried,
+  and `branch view`, `commit compare`, `release view/create`, and `mr view --recheck`.
 
 The package [README](packages/simply-gitlab/README.md) is the generated user-facing command
 reference. Update command metadata first, then regenerate it as described in `CONTRIBUTING.md`.

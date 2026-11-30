@@ -102,6 +102,7 @@ describe('the tool catalogue', () => {
       'gitlab_mr_create',
       'gitlab_mr_update',
       'gitlab_project_create',
+      'gitlab_release_create',
     ]);
   });
 

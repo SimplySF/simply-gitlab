@@ -70,6 +70,12 @@ describe('loadEnvFile', () => {
     expect(env.GITLAB_URL).toBeUndefined();
   });
 
+  it('applies the token kind, which has only the prefixed name', () => {
+    const env: NodeJS.ProcessEnv = {};
+    loadEnvFile(envFile('SIMPLY_GITLAB_TOKEN_KIND=job\nGITLAB_TOKEN_KIND=job\n'), env);
+    expect(env).toStrictEqual({ SIMPLY_GITLAB_TOKEN_KIND: 'job' });
+  });
+
   it('does not accept GITLAB_PROJECT, under either name', () => {
     const env: NodeJS.ProcessEnv = {};
     loadEnvFile(envFile('SIMPLY_GITLAB_PROJECT=a/b\nGITLAB_PROJECT=a/b\n'), env);

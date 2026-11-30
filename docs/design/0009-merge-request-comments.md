@@ -231,6 +231,12 @@ Whether the other non-idempotent writes (`mr create`, `commit create`, `project 
 switch to `replayable: false` is left open. This doc adds the option and uses it only for comment
 create.
 
+> **Update (2026-11-30):** [0013](0013-library-consumer-api.md) shipped `replayable` in the transport
+> before comment create did, as specified in the table above. It also switched `commit create` to
+> `replayable: false`. A failure after which the write may have landed is marked `maybeApplied` on the
+> `HttpError` or `NetworkError`, and the message ends with a generic hint. When comment create lands,
+> it only needs to send the option, and its command can swap in the comment-specific wording.
+
 ### MCP surface
 
 | Tool                       | Kind    | Inputs                                                        |

@@ -4,7 +4,17 @@
     "command": "gitlab:branch:create",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["branch", "dry-run", "env-file", "gitlab-token", "gitlab-url", "json", "project", "ref"],
+    "flags": [
+      "branch",
+      "dry-run",
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "project",
+      "ref"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -12,7 +22,15 @@
     "command": "gitlab:branch:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "project", "search"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "limit", "project", "search"],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
+    "command": "gitlab:branch:view",
+    "flagAliases": [],
+    "flagChars": ["e", "p"],
+    "flags": ["branch", "env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "project"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -20,7 +38,18 @@
     "command": "gitlab:ci:environment:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "name", "project", "search", "state"],
+    "flags": [
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "limit",
+      "name",
+      "project",
+      "search",
+      "state"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -28,7 +57,7 @@
     "command": "gitlab:ci:job:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "project", "scope"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "limit", "project", "scope"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -36,7 +65,7 @@
     "command": "gitlab:ci:job:log",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "job", "json", "project", "tail"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "job", "json", "project", "tail"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -44,7 +73,25 @@
     "command": "gitlab:ci:variable:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "project", "reveal"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "limit", "project", "reveal"],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
+    "command": "gitlab:commit:compare",
+    "flagAliases": [],
+    "flagChars": ["e", "p"],
+    "flags": [
+      "env-file",
+      "from",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "project",
+      "straight",
+      "to"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -63,6 +110,7 @@
       "env-file",
       "force",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "message",
@@ -77,7 +125,7 @@
     "command": "gitlab:commit:diff",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "project", "sha", "stat"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "project", "sha", "stat"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -89,6 +137,7 @@
       "author",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "limit",
@@ -106,7 +155,7 @@
     "command": "gitlab:commit:view",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "project", "sha"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "project", "sha"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -121,6 +170,7 @@
       "env-file",
       "fail-fast",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "target"
@@ -132,7 +182,7 @@
     "command": "gitlab:config:export",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "project", "section"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "project", "section"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -147,6 +197,7 @@
       "fail-fast",
       "fail-on-drift",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "target"
@@ -167,6 +218,7 @@
       "dry-run",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "message",
@@ -190,6 +242,7 @@
       "dry-run",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "last-commit-id",
@@ -205,7 +258,7 @@
     "command": "gitlab:file:view",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "path", "project", "raw", "ref"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "path", "project", "raw", "ref"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -217,6 +270,7 @@
       "code-only",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "include-system",
       "json",
@@ -241,6 +295,7 @@
       "dry-run",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "labels",
@@ -264,6 +319,7 @@
       "author-username",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "labels",
@@ -288,6 +344,7 @@
       "dry-run",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "merge-commit-message",
@@ -314,6 +371,7 @@
       "dry-run",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "json",
       "labels",
@@ -334,7 +392,7 @@
     "command": "gitlab:mr:view",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "mr", "project"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "mr", "project", "recheck"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -351,6 +409,7 @@
       "dry-run",
       "env-file",
       "gitlab-token",
+      "gitlab-token-kind",
       "gitlab-url",
       "initialize-with-readme",
       "json",
@@ -370,7 +429,18 @@
     "command": "gitlab:project:list",
     "flagAliases": [],
     "flagChars": ["e"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "membership", "owned", "search", "simple"],
+    "flags": [
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "limit",
+      "membership",
+      "owned",
+      "search",
+      "simple"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -378,7 +448,31 @@
     "command": "gitlab:project:view",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "project"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "project"],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
+    "command": "gitlab:release:create",
+    "flagAliases": [],
+    "flagChars": ["e", "p"],
+    "flags": [
+      "body",
+      "body-file",
+      "description",
+      "dry-run",
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "milestone",
+      "name",
+      "project",
+      "ref",
+      "released-at",
+      "tag"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -386,7 +480,15 @@
     "command": "gitlab:release:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "project"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "limit", "project"],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
+    "command": "gitlab:release:view",
+    "flagAliases": [],
+    "flagChars": ["e", "p"],
+    "flags": ["env-file", "gitlab-token", "gitlab-token-kind", "gitlab-url", "json", "project", "tag"],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -394,7 +496,18 @@
     "command": "gitlab:search",
     "flagAliases": [],
     "flagChars": ["e"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "group", "json", "limit", "project", "query", "scope"],
+    "flags": [
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "group",
+      "json",
+      "limit",
+      "project",
+      "query",
+      "scope"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   },
   {
@@ -402,7 +515,18 @@
     "command": "gitlab:tag:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],
-    "flags": ["env-file", "gitlab-token", "gitlab-url", "json", "limit", "order-by", "project", "search", "sort"],
+    "flags": [
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "limit",
+      "order-by",
+      "project",
+      "search",
+      "sort"
+    ],
     "plugin": "@simplysf/simply-gitlab"
   }
 ]

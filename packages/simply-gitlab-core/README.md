@@ -35,24 +35,29 @@ if (!complete) console.warn(`showing ${items.length} of ${total ?? 'many'}`);
 
 ## What is in here
 
-**Configuration and auth** — `resolveGitLabConfig`, `buildAuthHeaders`, `loadEnvFile`.
+**Configuration and auth** — `resolveGitLabConfig`, `buildAuthHeaders`, `loadEnvFile`. A config's
+`tokenKind: 'job'` sends a pipeline's `CI_JOB_TOKEN` as `JOB-TOKEN`; every other token goes as
+`PRIVATE-TOKEN`.
 
 **Transport** — `HttpTransport`, with retries on 429 and 5xx, a capped `Retry-After`, a 30s deadline
 covering the response body, GitLab's bracketed array query parameters, a non-JSON mode for job
-traces, and its offset-pagination headers.
+traces, and its offset-pagination headers. A call marked `replayable: false` is retried only when it
+provably never reached GitLab. Any other failure is raised with `maybeApplied: true`, so a write
+with no natural key, such as a commit, is never sent twice. `createCommit` uses it.
 
 **The client** — `GitLabClient`, which owns project-path encoding and page walking, and returns
 `{ items, total?, pages, complete }` from every list.
 
 **Errors** — `ConfigError` (exit 2), `AuthError` (3), `NetworkError` (1), `HttpError` (1), all
-extending `CliError`.
+extending `CliError`. `HttpError` carries the `status`, so "does this branch or release exist" is a
+check on `status === 404`, never on the message text.
 
 **Safety** — `assertWritesAllowed`/`isReadOnly` for `SIMPLY_GITLAB_READ_ONLY`; `redactSecrets` and
 `sanitiseDeep` to keep a token out of any message or response body; `stripControl` and
 `stripControlOneLine` for text the instance chose.
 
 **Operations** — `assertIid`, `buildMergeRequestCreateBody`, `buildMergeRequestUpdateBody`,
-`buildCommitBody`, `parseCommitActions`, `buildFileWrite`, `decodeFileContent`, `maskVariables`,
+`buildCommitBody`, `parseCommitActions`, `buildFileWrite`, `decodeFileContent`, `buildReleaseCreateBody`, `maskVariables`,
 `tailLog`, `searchColumns`, and for creating a project — blank or from a template —
 `buildProjectCreateBody`, `prepareProjectCreate`, `resolveNamespaceId`, `resolveGroupId`,
 `resolveProjectId`.

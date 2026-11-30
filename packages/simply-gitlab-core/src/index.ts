@@ -30,10 +30,12 @@ export {
   DEFAULT_URL,
   resolveGitLabConfig,
   TOKEN_ENV,
+  TOKEN_KIND_ENV,
   URL_ENV,
   type ConfigOverrides,
   type EnvLike,
   type GitLabConfig,
+  type TokenKind,
 } from './config.js';
 export { loadEnvFile, parseEnvFile } from './env-file.js';
 export {
@@ -47,6 +49,7 @@ export {
 export { AuthError, CliError, ConfigError, HttpError, NetworkError } from './errors.js';
 export {
   HttpTransport,
+  MAYBE_APPLIED_HINT,
   type JsonCall,
   type Paged,
   type Pagination,
@@ -56,11 +59,14 @@ export {
 export {
   GitLabClient,
   type CommitAction,
+  type CompareOptions,
   type FileOptions,
+  type GetMergeRequestOptions,
   type JobScope,
   type ListBranchesOptions,
   type ListCommitsOptions,
   type ListEnvironmentsOptions,
+  type ListGroupProjectsOptions,
   type ListJobsOptions,
   type ListMergeRequestNotesOptions,
   type ListMergeRequestsOptions,
@@ -134,6 +140,7 @@ export {
   type FilePayload,
   type FileWriteInput,
 } from './repository-files.js';
+export { buildReleaseCreateBody, type ReleaseCreateInput } from './releases.js';
 export { ADVANCED_SCOPES, BASIC_SCOPES, needsAdvancedSearch, searchColumns } from './search.js';
 
 // --- Configuration baselines (docs/design/0007-configuration-baselines.md) ---

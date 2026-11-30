@@ -21,14 +21,22 @@ import { ConfigError } from './errors.js';
 export interface GitLabConfig {
   /** Instance origin, with any trailing path preserved for instances served under a subpath. */
   readonly url: string;
-  /** Personal, project, or group access token, sent as `PRIVATE-TOKEN`. */
+  /** Personal, project, or group access token, sent as `PRIVATE-TOKEN`; or a CI job token. */
   readonly token: string;
+  /**
+   * What kind of token `token` is. `'job'` is a pipeline's `CI_JOB_TOKEN`, which GitLab accepts
+   * only as `JOB-TOKEN`; anything else, or nothing, is sent as `PRIVATE-TOKEN`.
+   */
+  readonly tokenKind?: TokenKind;
 }
+
+export type TokenKind = 'personal' | 'job';
 
 /** Per-invocation overrides, sourced from global flags. Anything set here beats the environment. */
 export interface ConfigOverrides {
   readonly url?: string;
   readonly token?: string;
+  readonly tokenKind?: string;
 }
 
 export type EnvLike = Record<string, string | undefined>;
@@ -37,6 +45,10 @@ export type EnvLike = Record<string, string | undefined>;
 export const URL_ENV = 'SIMPLY_GITLAB_URL';
 export const TOKEN_ENV = 'SIMPLY_GITLAB_TOKEN';
 const SSL_VERIFY_ENV = 'SIMPLY_GITLAB_SSL_VERIFY';
+/** New with the prefix, so it has no deprecated unprefixed name. */
+export const TOKEN_KIND_ENV = 'SIMPLY_GITLAB_TOKEN_KIND';
+
+const TOKEN_KINDS: ReadonlySet<string> = new Set<TokenKind>(['personal', 'job']);
 
 /**
  * Where an unconfigured `SIMPLY_GITLAB_URL` points. GitLab is one product with one API, and the great
@@ -92,6 +104,19 @@ function rejectSslOptOut(env: EnvLike): void {
   }
 }
 
+/**
+ * An unrecognised kind is an error rather than a fallback to `personal`: a typo in a pipeline would
+ * otherwise send the job token as `PRIVATE-TOKEN` and fail as a 401 that names nothing.
+ */
+function parseTokenKind(raw: string | undefined): TokenKind | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined;
+  const value = raw.trim().toLowerCase();
+  if (!TOKEN_KINDS.has(value)) {
+    throw new ConfigError(`Token kind must be "personal" or "job", got "${raw.trim()}" (${TOKEN_KIND_ENV}).`);
+  }
+  return value as TokenKind;
+}
+
 export function resolveGitLabConfig(overrides: ConfigOverrides = {}, env: EnvLike = process.env): GitLabConfig {
   rejectSslOptOut(env);
 
@@ -105,5 +130,11 @@ export function resolveGitLabConfig(overrides: ConfigOverrides = {}, env: EnvLik
     );
   }
 
-  return { url: normalizeUrl(rawUrl === undefined || rawUrl === '' ? DEFAULT_URL : rawUrl), token };
+  const tokenKind = parseTokenKind(overrides.tokenKind ?? env[TOKEN_KIND_ENV]);
+
+  return {
+    url: normalizeUrl(rawUrl === undefined || rawUrl === '' ? DEFAULT_URL : rawUrl),
+    token,
+    ...(tokenKind === undefined ? {} : { tokenKind }),
+  };
 }

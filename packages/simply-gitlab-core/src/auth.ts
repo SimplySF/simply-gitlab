@@ -22,7 +22,10 @@ import type { GitLabConfig } from './config.js';
  * `PRIVATE-TOKEN`, while `Authorization: Bearer` is reserved for OAuth 2 tokens. This CLI issues
  * neither OAuth flow, so it sends the header that works for every token a user can create by
  * hand. Returns just the header so callers can merge it into a request.
+ *
+ * A CI job token (`CI_JOB_TOKEN`) is the one exception: GitLab accepts it only as `JOB-TOKEN`, so
+ * a config whose `tokenKind` is `'job'` sends that header instead. Exactly one header is ever sent.
  */
 export function buildAuthHeaders(config: GitLabConfig): Record<string, string> {
-  return { 'PRIVATE-TOKEN': config.token };
+  return config.tokenKind === 'job' ? { 'JOB-TOKEN': config.token } : { 'PRIVATE-TOKEN': config.token };
 }

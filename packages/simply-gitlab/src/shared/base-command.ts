@@ -28,6 +28,7 @@ import {
   type GitLabConfig,
   HttpError,
   loadEnvFile,
+  NetworkError,
   redactSecrets,
   resolveGitLabConfig,
   sanitiseDeep,
@@ -135,8 +136,9 @@ const envFileFlag = {
     description:
       'Loaded before anything else. Variables already present in the environment win, so the ' +
       'file never overrides an explicit export, and only GitLab connection variables ' +
-      '(SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN, SIMPLY_GITLAB_SSL_VERIFY, SIMPLY_GITLAB_READ_ONLY, and ' +
-      'their deprecated unprefixed names) are read from it. A path that cannot be read is an error.',
+      '(SIMPLY_GITLAB_URL, SIMPLY_GITLAB_TOKEN, SIMPLY_GITLAB_TOKEN_KIND, SIMPLY_GITLAB_SSL_VERIFY, ' +
+      'SIMPLY_GITLAB_READ_ONLY, and the deprecated unprefixed names of all but the token kind) are ' +
+      'read from it. A path that cannot be read is an error.',
     helpGroup: 'CONNECTION',
   }),
 };
@@ -153,6 +155,16 @@ const gitlabFlags = {
     env: 'SIMPLY_GITLAB_TOKEN',
     helpGroup: 'CONNECTION',
   }),
+  'gitlab-token-kind': Flags.option({
+    options: ['personal', 'job'] as const,
+    summary: 'What kind of token --gitlab-token is. Defaults to personal.',
+    description:
+      "Pass job when the token is a pipeline's CI_JOB_TOKEN, which GitLab accepts under a different " +
+      'header from every other token. A job token can reach only some endpoints, and which ones ' +
+      "depends on the instance and on the project's job token settings.",
+    env: 'SIMPLY_GITLAB_TOKEN_KIND',
+    helpGroup: 'CONNECTION',
+  })(),
 };
 
 export type GitLabFlags<T extends typeof Command> = Interfaces.InferredFlags<typeof gitlabFlags & T['flags']>;
@@ -219,6 +231,7 @@ export abstract class GitLabCommand<T extends typeof Command> extends Command {
     const overrides: ConfigOverrides = {
       url: this.flagValue('gitlab-url'),
       token: this.flagValue('gitlab-token'),
+      tokenKind: this.flagValue('gitlab-token-kind'),
     };
     return resolveGitLabConfig(overrides);
   }
@@ -255,6 +268,10 @@ export abstract class GitLabCommand<T extends typeof Command> extends Command {
             message,
             exitCode,
             ...(error instanceof HttpError ? { status: error.status, body: sanitiseDeep(error.body, redact) } : {}),
+            // Only when set: a write that failed this way may have landed, and must not be blindly retried.
+            ...((error instanceof HttpError || error instanceof NetworkError) && error.maybeApplied
+              ? { maybeApplied: true }
+              : {}),
             ...(error instanceof AuthError ? { status: error.status } : {}),
           },
         })}\n`,

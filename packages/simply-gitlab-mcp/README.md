@@ -57,11 +57,11 @@ without touching the rest of that client's configuration. See the MCP server gui
 
 ## Writes
 
-**Only read tools are registered by default.** Add `--allow-writes` to `args` to register the seven
+**Only read tools are registered by default.** Add `--allow-writes` to `args` to register the eight
 that change data:
 
 `gitlab_project_create`, `gitlab_branch_create`, `gitlab_commit_create`, `gitlab_file_create`,
-`gitlab_file_update`, `gitlab_mr_create`, `gitlab_mr_update`.
+`gitlab_file_update`, `gitlab_mr_create`, `gitlab_mr_update`, `gitlab_release_create`.
 
 Every one of them accepts `dryRun: true`, which returns the exact request that would be sent and
 sends nothing.
@@ -77,10 +77,12 @@ GitLab refuse the write server-side.
 | ------------------------------------------------------- | ------------------------------------------------------------ |
 | `gitlab_project_list` / `_view` / `_create`             | Find, inspect, and create projects, blank or from a template |
 | `gitlab_file_view` / `_create` / `_update`              | Read and write repository files                              |
-| `gitlab_branch_list` / `_create`                        | List and create branches                                     |
+| `gitlab_branch_list` / `_view` / `_create`              | List, inspect, and create branches                           |
 | `gitlab_commit_list` / `_view` / `_diff` / `_create`    | History, a single commit, its diff, and multi-file commits   |
+| `gitlab_commit_compare`                                 | The commits and diffs between two refs                       |
 | `gitlab_mr_list` / `_view` / `_create` / `_update`      | Merge requests                                               |
-| `gitlab_tag_list`, `gitlab_release_list`                | Tags and releases                                            |
+| `gitlab_tag_list`                                       | Tags                                                         |
+| `gitlab_release_list` / `_view` / `_create`             | Releases                                                     |
 | `gitlab_ci_job_list` / `gitlab_ci_job_log`              | CI jobs and their traces                                     |
 | `gitlab_ci_variable_list`, `gitlab_ci_environment_list` | CI variables and deployment environments                     |
 | `gitlab_search`                                         | Search the instance, a group, or one project                 |
