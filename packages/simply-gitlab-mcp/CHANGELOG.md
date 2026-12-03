@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.15.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab-mcp%400.14.0...%40simplysf%2Fsimply-gitlab-mcp%400.15.0) (2026-12-03)
+
+### Features
+
+- **simply-gitlab-core:** delete a branch ([#66](https://github.com/SimplySF/simply-gitlab/issues/66)) ([9392b5c](https://github.com/SimplySF/simply-gitlab/commit/9392b5c26b82b9779c6e6877a81b01e437fba4a8))
+
 # [0.14.0](https://github.com/SimplySF/simply-gitlab/compare/%40simplysf%2Fsimply-gitlab-mcp%400.13.1...%40simplysf%2Fsimply-gitlab-mcp%400.14.0) (2026-11-30)
 
 ### Features
