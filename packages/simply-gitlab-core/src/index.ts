@@ -104,6 +104,12 @@ export {
 } from './tables.js';
 
 // --- Operations: what each command does between parsing its input and rendering its result ---
+export {
+  executeBranchDelete,
+  prepareBranchDelete,
+  type BranchDeletePlan,
+  type BranchDeleteResult,
+} from './branches.js';
 export { HIDDEN, maskVariables, tailLog } from './cicd.js';
 export { buildCommitBody, parseActionsInput, parseCommitActions, type CommitInput } from './commits.js';
 export {

@@ -19,6 +19,24 @@
   },
   {
     "alias": [],
+    "command": "gitlab:branch:delete",
+    "flagAliases": [],
+    "flagChars": ["e", "p"],
+    "flags": [
+      "branch",
+      "confirm",
+      "dry-run",
+      "env-file",
+      "gitlab-token",
+      "gitlab-token-kind",
+      "gitlab-url",
+      "json",
+      "project"
+    ],
+    "plugin": "@simplysf/simply-gitlab"
+  },
+  {
+    "alias": [],
     "command": "gitlab:branch:list",
     "flagAliases": [],
     "flagChars": ["e", "p"],

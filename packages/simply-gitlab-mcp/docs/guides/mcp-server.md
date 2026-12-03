@@ -307,8 +307,8 @@ A few things make the agent's job easier:
 ## Let the agent write
 
 Started without options, the server registers only the 24 read tools. Start it with
-`--allow-writes` to also register the nine that create a project, create a branch, write a file,
-push a commit, create a release, or open, update, and merge a merge request. Even then, `SIMPLY_GITLAB_READ_ONLY` in the environment refuses every
+`--allow-writes` to also register the ten that create a project, create or delete a branch, write a
+file, push a commit, create a release, or open, update, and merge a merge request. Even then, `SIMPLY_GITLAB_READ_ONLY` in the environment refuses every
 write, exactly as it does for the CLI.
 
 That mirrors the two-credential-file arrangement in [Write safety](/guides/write-safety/): give the
@@ -338,7 +338,7 @@ from a write when it asks.
 
 With writes allowed:
 
-- **Ask for a preview first.** All eight write tools accept `dryRun: true`, which returns the request
+- **Ask for a preview first.** All ten write tools accept `dryRun: true`, which returns the request
   that would be sent without sending it. "Show me what you'd send to open a merge request from
   `feature/thing` into `main`, then do it" produces a call like the one below, which you can check
   before the agent repeats it without `dryRun`.
@@ -353,7 +353,10 @@ With writes allowed:
   }
   ```
 
-- **Merging needs `confirm: true`.** `gitlab_mr_merge` is the one tool whose change cannot be
+- **Deleting a branch needs `confirm: true` too.** `gitlab_branch_delete` reads the branch first and
+  returns its tip commit, which is what `gitlab_branch_create` needs to put it back. It refuses the
+  default branch and protected branches before anything is sent.
+- **Merging needs `confirm: true`.** `gitlab_mr_merge` is one of the two tools whose change cannot be
   undone, so it carries `destructiveHint` and sends nothing unless the call says `confirm: true`;
   `dryRun: true` previews it without. Its `sha` input pins the merge to the head the agent actually
   looked at. `skipMergeTrain` uses GitLab's experimental "merge immediately without restarting the
@@ -379,13 +382,13 @@ With writes allowed:
 | `gitlab_project_list`        | `gitlab_file_create`           |
 | `gitlab_project_view`        | `gitlab_file_update`           |
 | `gitlab_file_view`           | `gitlab_branch_create`         |
-| `gitlab_branch_list`         | `gitlab_commit_create`         |
-| `gitlab_branch_view`         | `gitlab_mr_create`             |
-| `gitlab_commit_list`         | `gitlab_mr_update`             |
-| `gitlab_commit_view`         | `gitlab_project_create`        |
-| `gitlab_commit_diff`         | `gitlab_release_create`        |
-| `gitlab_commit_compare`      | `gitlab_mr_merge`              |
-| `gitlab_mr_list`             |                                |
+| `gitlab_branch_list`         | `gitlab_branch_delete`         |
+| `gitlab_branch_view`         | `gitlab_commit_create`         |
+| `gitlab_commit_list`         | `gitlab_mr_create`             |
+| `gitlab_commit_view`         | `gitlab_mr_update`             |
+| `gitlab_commit_diff`         | `gitlab_project_create`        |
+| `gitlab_commit_compare`      | `gitlab_release_create`        |
+| `gitlab_mr_list`             | `gitlab_mr_merge`              |
 | `gitlab_mr_view`             |                                |
 | `gitlab_mr_comment_list`     |                                |
 | `gitlab_tag_list`            |                                |

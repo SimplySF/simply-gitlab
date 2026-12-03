@@ -353,6 +353,18 @@ export class GitLabClient {
     });
   }
 
+  /**
+   * Deletes one branch by exact name. A missing branch is an `HttpError` with status 404, as with
+   * `getBranch`; a caller that only wants the branch gone can treat that as done. GitLab refuses to
+   * delete the default branch or a protected one, also as an `HttpError`.
+   */
+  public async deleteBranch(project: ProjectRef, branch: string): Promise<unknown> {
+    return this.request(`/projects/${segment(project)}/repository/branches/${segment(branch)}`, {
+      method: 'DELETE',
+      mutating: true,
+    });
+  }
+
   // --- Commits ---
 
   public async listCommits(project: ProjectRef, options: ListCommitsOptions = {}, limit = 20): Promise<ListResult> {

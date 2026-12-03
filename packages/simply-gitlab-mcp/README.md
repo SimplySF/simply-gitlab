@@ -57,11 +57,15 @@ without touching the rest of that client's configuration. See the MCP server gui
 
 ## Writes
 
-**Only read tools are registered by default.** Add `--allow-writes` to `args` to register the eight
+**Only read tools are registered by default.** Add `--allow-writes` to `args` to register the ten
 that change data:
 
-`gitlab_project_create`, `gitlab_branch_create`, `gitlab_commit_create`, `gitlab_file_create`,
-`gitlab_file_update`, `gitlab_mr_create`, `gitlab_mr_update`, `gitlab_release_create`.
+`gitlab_project_create`, `gitlab_branch_create`, `gitlab_branch_delete`, `gitlab_commit_create`,
+`gitlab_file_create`, `gitlab_file_update`, `gitlab_mr_create`, `gitlab_mr_update`, `gitlab_mr_merge`,
+`gitlab_release_create`.
+
+The two that cannot be undone, `gitlab_mr_merge` and `gitlab_branch_delete`, send nothing without
+`confirm: true`.
 
 Every one of them accepts `dryRun: true`, which returns the exact request that would be sent and
 sends nothing.

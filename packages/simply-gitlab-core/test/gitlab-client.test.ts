@@ -278,6 +278,29 @@ describe('GitLabClient reads for library callers', () => {
     expect((error as HttpError).status).toBe(404);
   });
 
+  it('deletes one branch with DELETE, encoding a slash in its name', async () => {
+    server.route(
+      '/api/v4/projects/group%2Fproject/repository/branches/branch-sync%2Fenvironment%2Fuat',
+      (_req, res) => {
+        res.writeHead(204);
+        res.end();
+      },
+    );
+
+    await client().deleteBranch('group/project', 'branch-sync/environment/uat');
+
+    expect(server.requests[0]?.method).toBe('DELETE');
+  });
+
+  it('reports deleting a missing branch as a 404 HttpError, for the caller to decide', async () => {
+    const error = await client()
+      .deleteBranch(1, 'gone')
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).status).toBe(404);
+  });
+
   it('compares two refs, sending straight only when asked', async () => {
     server.route('/api/v4/projects/1/repository/compare', (_req, res) => {
       respondJson(res, 200, { commits: [], diffs: [] });
