@@ -87,7 +87,7 @@ describe('the tool catalogue', () => {
 
   it('marks exactly the changes that cannot be undone as destructive', () => {
     const destructive = TOOLS.filter((tool) => tool.kind === 'destructive').map((tool) => tool.name);
-    expect(destructive).toStrictEqual(['gitlab_mr_merge']);
+    expect(destructive).toStrictEqual(['gitlab_branch_delete', 'gitlab_mr_merge']);
   });
 
   it('marks exactly the commands that change data as writes', () => {

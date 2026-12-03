@@ -125,9 +125,9 @@ When you see it, check the branch with `commit list` before deciding whether to 
 
 ## Never interactive
 
-No command prompts or blocks on stdin. Every write takes `--dry-run`, and the one that cannot be
-undone, `mr merge`, also needs `--confirm` as a flag rather than an answer to a prompt: without it,
-the command prints the request and exits 1. See [Write safety](/guides/write-safety/) for the full set of layers and
+No command prompts or blocks on stdin. Every write takes `--dry-run`, and the two that cannot be
+undone, `mr merge` and `branch delete`, also need `--confirm` as a flag rather than an answer to a
+prompt: without it, the command prints what it would send and exits 1. See [Write safety](/guides/write-safety/) for the full set of layers and
 the two-credential-file arrangement that keeps an agent's normal loop read-only.
 
 ## Help is discovery

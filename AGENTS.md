@@ -46,6 +46,9 @@ Use the smallest relevant topic document rather than loading the whole directory
 - [Users and group membership](docs/design/0014-user-and-group-membership.md): `user view`,
   `group member check`, what counts as a member (active, inherited unless `--direct`), and why
   "not a member" exits 0.
+- [Deleting a branch](docs/design/0015-branch-delete.md): `deleteBranch` on the client, and
+  `gitlab branch delete` / `gitlab_branch_delete`, the second destructive write: why it takes
+  `--confirm`, why it reads the tip first, and why the default and protected branches are refused.
 
 The package [README](packages/simply-gitlab/README.md) is the generated user-facing command
 reference. Update command metadata first, then regenerate it as described in `CONTRIBUTING.md`.

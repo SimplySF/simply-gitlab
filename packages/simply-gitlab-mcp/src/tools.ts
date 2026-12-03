@@ -30,7 +30,9 @@ import {
   buildMergeRequestUpdateBody,
   buildReleaseCreateBody,
   decodeFileContent,
+  executeBranchDelete,
   executeMerge,
+  prepareBranchDelete,
   prepareMerge,
   type FilePayload,
   maskVariables,
@@ -46,7 +48,7 @@ import type { ToolContext } from './context.js';
  *
  * `destructive` is a write that no other tool can undo. It is registered exactly like a write,
  * carries `destructiveHint`, and takes a `confirm: true` input without which it sends nothing.
- * Merging is the only one so far; a delete tool would be the next.
+ * Merging and deleting a branch are the two so far.
  */
 export type ToolKind = 'read' | 'write' | 'destructive';
 
@@ -383,6 +385,29 @@ export const TOOLS: readonly ToolSpec[] = [
       input.dryRun === true
         ? Promise.resolve({ branch: input.branch, ref: input.ref })
         : ctx.gitlab().createBranch(input.project, input.branch, input.ref),
+  }),
+  tool({
+    name: 'gitlab_branch_delete',
+    title: 'GitLab: delete a branch',
+    description:
+      'Delete a branch. Only someone who knows where it pointed can put it back, so nothing is sent ' +
+      'without confirm: true. The branch is read first, in a dryRun too, and the result carries its ' +
+      'tip commit: gitlab_branch_create with that "ref" recreates it. The default branch and ' +
+      'protected branches are refused before anything is sent.',
+    command: ['gitlab', 'branch', 'delete'],
+    kind: 'destructive',
+    inputSchema: {
+      project,
+      branch: z.string().describe('Exact name of the branch to delete.'),
+      ...DESTRUCTIVE_SHAPE,
+    },
+    run: async (ctx, input) => {
+      assertConfirmed(input, 'Deleting a branch');
+      const client = ctx.gitlab();
+      const plan = await prepareBranchDelete(client, input.project, input.branch);
+      if (input.dryRun === true) return { ...plan, deleted: false };
+      return executeBranchDelete(client, input.project, plan);
+    },
   }),
 
   // --- Commits ---

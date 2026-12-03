@@ -137,6 +137,45 @@ describe('invokeTool', () => {
     expect(server.requests[0]).toMatchObject({ method: 'PUT' });
   });
 
+  it('refuses a branch delete that was not confirmed, before reading anything', async () => {
+    const result = await invokeTool(spec('gitlab_branch_delete'), context(), {
+      project: 'group/project',
+      branch: 'feature/done',
+    });
+
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(payload(result))).toMatch(/confirm: true/);
+    expect(server.requests).toHaveLength(0);
+  });
+
+  it('previews a branch delete with its tip, and deletes a confirmed one', async () => {
+    const sha = 'c'.repeat(40);
+    server.route('/api/v4/projects/group%2Fproject/repository/branches/feature%2Fdone', (req, res) => {
+      if (req.method === 'DELETE') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+      respondJson(res, 200, { name: 'feature/done', commit: { id: sha } });
+    });
+
+    const preview = await invokeTool(spec('gitlab_branch_delete'), context(), {
+      project: 'group/project',
+      branch: 'feature/done',
+      dryRun: true,
+    });
+    expect(payload(preview)).toStrictEqual({ branch: 'feature/done', commit: sha, deleted: false });
+    expect(server.requests.map((request) => request.method)).toEqual(['GET']);
+
+    const deleted = await invokeTool(spec('gitlab_branch_delete'), context(), {
+      project: 'group/project',
+      branch: 'feature/done',
+      confirm: true,
+    });
+    expect(payload(deleted)).toStrictEqual({ branch: 'feature/done', commit: sha, deleted: true });
+    expect(server.requests.map((request) => request.method)).toEqual(['GET', 'GET', 'DELETE']);
+  });
+
   it('hides CI variable values with no way to ask for them', async () => {
     server.route('/api/v4/projects/group%2Fproject/variables', (_req, res) => {
       respondJson(res, 200, [{ key: 'DEPLOY_KEY', value: 'a-real-secret', masked: true }]);
